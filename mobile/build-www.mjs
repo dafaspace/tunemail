@@ -26,6 +26,7 @@ const SHIP = [
   'sw.js',
   'icons',
   'fonts',
+  'vendor',
 ];
 
 await rm(WWW, { recursive: true, force: true });

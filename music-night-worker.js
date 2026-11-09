@@ -110,7 +110,14 @@ async function verifyUser(request, env) {
 // more than `limit`. It stops the accidental flood and the casual abuse, which
 // is most of what actually happens, and it is enormously better than the
 // nothing that was here. Bind a KV namespace to make it exact.
-async function overLimit(env, key, limit, seconds) {
+//
+// Fixed windows: the window's number is part of the key. Every request used to
+// rewrite the counter with a fresh TTL, so a window under steady use never
+// ended - a person browsing playlists for a few minutes at a normal pace was
+// eventually refused, and the guest feedback ceiling of 50 a day hardly ever
+// reset (findings 96, 87).
+async function overLimit(env, rawKey, limit, seconds) {
+  const key = `${rawKey}:${Math.floor(Date.now() / 1000 / seconds)}`;
   if (env.RECOGNIZE_KV) {
     const used = parseInt((await env.RECOGNIZE_KV.get(key)) || '0', 10);
     if (used >= limit) return true;
@@ -147,8 +154,18 @@ async function overRecognizeLimit(env, userId) {
 // rather than per user. Generous enough for a 41-track playlist enriching six
 // at a time, tight enough that nobody walks our Deezer and Apple quota away.
 const LOOKUP_PER_MINUTE = 120;
-const clientIp = (request) =>
-  request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For") || "unknown";
+// An IPv6 address counts by its /64: one subscriber is handed a whole /64, so
+// counting single addresses let one phone walk through millions of fresh ones
+// (finding 97).
+const clientIp = (request) => {
+  const ip = request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For") || "unknown";
+  if (!ip.includes(":")) return ip;
+  const full = ip.includes("::")
+    ? (() => { const [a, b] = ip.split("::"); const l = a ? a.split(":") : [], r = b ? b.split(":") : [];
+               return [...l, ...Array(8 - l.length - r.length).fill("0"), ...r]; })()
+    : ip.split(":");
+  return full.slice(0, 4).join(":") + "::/64";
+};
 
 
 // ── Spotify and Tidal by ISRC, with no user involved ─────────────────────────
@@ -359,12 +376,19 @@ const esc = (v) => String(v ?? "")
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
   .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
-async function sb(path) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
-    cf: { cacheTtl: 300, cacheEverything: true },
-  });
-  return r.ok ? r.json() : null;
+// null means Supabase did not answer; [] means it answered "nothing there".
+// ttl 0 for anything whose visibility can change: the playlist lookup was held
+// for five minutes, so a playlist made private still showed in cards, and one
+// shared the moment it was created read "Not found" until the copy expired
+// (finding 70).
+async function sb(path, ttl = 300) {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+      ...(ttl ? { cf: { cacheTtl: ttl, cacheEverything: true } } : {}),
+    });
+    return r.ok ? r.json() : null;
+  } catch { return null; }
 }
 
 
@@ -799,9 +823,18 @@ async function readLink(raw, env, ctx) {
 // below returns its real status instead of an empty answer, so if Deezer does
 // throttle this it says so rather than looking like an empty catalogue.
 
+// An error is never cached: a 502 sent with max-age=86400 let a browser keep
+// "Deezer is down" for a day (finding 93). An answer carrying a preview lives
+// ten minutes, because Deezer signs the preview URL for about fifteen (measured
+// 8 Nov: a cached answer 34 minutes old held a preview that answered 403),
+// so a day-long copy was a dead preview 23 hours in 24 (finding 92).
 const deezerJson = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
-  headers: { ...cors(), "Content-Type": "application/json", "Cache-Control": "public, max-age=86400" },
+  headers: {
+    ...cors(), "Content-Type": "application/json",
+    "Cache-Control": status >= 400 ? "no-store"
+      : data && data.preview ? "public, max-age=600" : "public, max-age=86400",
+  },
 });
 
 async function deezerGet(path) {
@@ -811,8 +844,14 @@ async function deezerGet(path) {
   if (!r.ok) return { __status: r.status };
   const j = await r.json().catch(() => null);
   // Deezer answers 200 with {"error":{...}} for a quota breach, so the status
-  // alone does not tell you whether it worked.
-  if (j && j.error) return { __status: 429, __detail: j.error.type || "error" };
+  // alone does not tell you whether it worked. Code 800 is "no data": the
+  // record does not exist, which is an answer and not a throttle - reading it
+  // as one meant a bad ISRC was retried forever and never cached as a miss
+  // (finding 91).
+  if (j && j.error) {
+    if (j.error.code === 800) return {};
+    return { __status: 429, __detail: j.error.type || "error" };
+  }
   return j;
 }
 
@@ -876,10 +915,16 @@ async function isrcFind(params, ctx) {
   const title = (params.get("title") || "").slice(0, 200).trim();
   const ms = parseInt(params.get("ms") || "0", 10) || 0;
   if (!artist || !title) return deezerJson({ error: "artist and title required" }, 400);
+  // No duration, no answer. Without one, drift was 0 for every candidate and
+  // the first name match won outright: Keith Jarrett's Autumn Leaves came back
+  // as the 17-minute medley "Autumn Leaves / Up For It", Layla as an Argentine
+  // compilation (finding 89, reproduced 8 Nov against live Deezer).
+  if (!ms) return deezerJson({ found: false, reason: "no-duration" });
 
-  // find2: answers cached before the variant rule below may name a live take.
+  // find3: answers cached before the rules below (both-way variants, whole
+  // titles, no duration-free guesses) may name the wrong recording.
   const cacheKey = new Request(
-    `https://cache.tunemail/find2/${encodeURIComponent(artist)}/${encodeURIComponent(title)}/${ms}`
+    `https://cache.tunemail/find3/${encodeURIComponent(artist)}/${encodeURIComponent(title)}/${ms}`
   );
   const cache = caches.default;
   const hit = await cache.match(cacheKey);
@@ -892,10 +937,12 @@ async function isrcFind(params, ctx) {
   const lead = artist.split(/[;,]/)[0].trim();
   const short = bare(title);
 
+  // Letters of every script survive: [^a-z0-9] made a Cyrillic or Japanese
+  // title an empty string, and an empty title "started" every title.
   const norm = (s) => String(s || "").toLowerCase().normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "").replace(/[’'`´]/g, "'")
+    .replace(/[\u0300-\u036f]/g, "").replace(/[’'`´]/g, "'")
     .replace(/\s*[\(\[].*?[\)\]]\s*/g, " ")
-    .replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim();
+    .replace(/[^\p{L}\p{N}' ]/gu, " ").replace(/\s+/g, " ").trim();
 
   // norm drops whatever is in brackets, so "Lords of the Boards (Live)" compared
   // equal to the studio title and then won on duration: on 7 Nov 2026 a 2000
@@ -903,7 +950,12 @@ async function isrcFind(params, ctx) {
   // track was not in the first 25 results. A live take, a remix and the like
   // are candidates only when the title asked for one. Only the qualifier counts,
   // the part in brackets or after " - ", so Live Forever is still a title.
-  const VARIANT = /\b(live|remix|mix|acoustic|instrumental|karaoke|demo|edit|version|cover|tribute|unplugged|rehearsal)\b/i;
+  //
+  // Both ways (finding 90): a title that asks for "(Live)" takes only a live
+  // recording - the studio one with the same bare title won on duration
+  // otherwise, the mirror of 7 Nov. Alternate takes and outtakes are other
+  // recordings too.
+  const VARIANT = /\b(live|remix|mix|acoustic|instrumental|karaoke|demo|edit|version|cover|tribute|unplugged|rehearsal|alternate|outtake)\b/i;
   const qualifier = (s) => [...String(s || "").matchAll(/[\(\[]([^\)\]]*)[\)\]]/g)].map(m => m[1])
     .concat(String(s || "").split(/\s+-\s+/).slice(1)).join(" ");
   const wantsVariant = VARIANT.test(qualifier(title));
@@ -913,11 +965,15 @@ async function isrcFind(params, ctx) {
     const s = await deezerGet(`search?q=${encodeURIComponent(q)}&limit=25`);
     if (s?.__status) { throttled = s.__status; continue; }
     for (const c of (s?.data || [])) {
-      if (!wantsVariant && VARIANT.test(`${qualifier(c.title)} ${c.title_version || ""}`)) continue;
-      const ct = norm(c.title), want = norm(short);
-      if (ct !== want && !ct.startsWith(want)) continue;
+      if (VARIANT.test(`${qualifier(c.title)} ${c.title_version || ""}`) !== wantsVariant) continue;
+      // The whole title, not its beginning: startsWith let "Autumn Leaves / Up
+      // For It" stand in for Autumn Leaves.
+      const ct = norm(bare(String(c.title || ""))), want = norm(short);
+      if (!want || ct !== want) continue;
+      // The artist by whole words: "radiohead" is in "radiohead tribute band".
       const ca = norm(c.artist?.name), wa = norm(lead);
-      if (!ca.includes(wa) && !wa.includes(ca)) continue;
+      if (!ca || !wa || !(` ${ca} `.includes(` ${wa} `) || ` ${wa} `.includes(` ${ca} `))) continue;
+      if (/\btribute\b|\bkaraoke\b/.test(ca)) continue;
       const drift = ms ? Math.abs(ms - c.duration * 1000) : 0;
       if (drift < bestDrift) { bestDrift = drift; best = c; }
     }
@@ -927,9 +983,12 @@ async function isrcFind(params, ctx) {
   // Nothing was actually asked, so nothing may be concluded - and nothing cached.
   if (!best && throttled) return deezerJson({ error: `deezer ${throttled}` }, 502);
 
+  // A miss is remembered only when every query was actually answered: with one
+  // of the two throttled, the recording may have been in the one that was not
+  // asked (finding 95).
   if (!best || bestDrift > 12000) {
     const miss = deezerJson({ found: false, reason: best ? "duration" : "name" });
-    if (ctx) ctx.waitUntil(cache.put(cacheKey, miss.clone()));
+    if (ctx && !throttled) ctx.waitUntil(cache.put(cacheKey, miss.clone()));
     return miss;
   }
 
@@ -942,7 +1001,7 @@ async function isrcFind(params, ctx) {
         artwork: full.album?.cover_big || null, preview: full.preview || null,
       })
     : deezerJson({ found: false, reason: "no-isrc" });
-  if (ctx) ctx.waitUntil(cache.put(cacheKey, out.clone()));
+  if (ctx && (!throttled || bestDrift <= 4000)) ctx.waitUntil(cache.put(cacheKey, out.clone()));
   return out;
 }
 
@@ -1071,8 +1130,12 @@ async function deleteAccount(request, env) {
 }
 
 async function sharePage(slug, url) {
-  const pls = await sb(`music_playlists?public_slug=eq.${encodeURIComponent(slug)}&is_public=eq.true&select=id,name,description,user_id&limit=1`);
-  const pl = pls && pls[0];
+  const pls = await sb(`music_playlists?public_slug=eq.${encodeURIComponent(slug)}&is_public=eq.true&select=id,name,description,user_id&limit=1`, 0);
+  // A database that did not answer is not a playlist that does not exist: a
+  // messenger that fetched the card then showed "Not found" for a live link,
+  // and kept it (finding 66). 503 with Retry-After asks it to come back.
+  if (pls === null) return new Response("Try again shortly", { status: 503, headers: { "Retry-After": "30" } });
+  const pl = pls[0];
   if (!pl) return new Response("Not found", { status: 404 });
 
   // Four for the preview, and the real total separately. The page used to say
@@ -1104,16 +1167,23 @@ async function sharePage(slug, url) {
   const fromName = who?.display_name || "";
   const list = tracks || [];
 
-  // Cover art for the card: the first track that has one in the shared cache.
+  // Cover art for the card: the first of the four tracks that has one in the
+  // shared cache - not only the first track (finding 71) - and only from the
+  // platforms' own image hosts. The cache was writable by any account until
+  // migration 014, and whoever wrote artwork_url chose the picture under
+  // "<friend> sent you this", and in iMessage learned the sender's address
+  // from the preview fetch (finding 62).
+  const ART_HOST = /^https:\/\/([a-z0-9-]+\.)*(mzstatic\.com|dzcdn\.net|scdn\.co|bcbits\.com)\//;
   let art = "";
-  if (list.length) {
-    const key = (v) => String(v || "").toLowerCase().trim();
+  const key = (v) => String(v || "").toLowerCase().trim();
+  for (const t of list) {
     const rows = await sb(
-      `track_links?artist=eq.${encodeURIComponent(key(list[0].artist))}` +
-      `&track_name=eq.${encodeURIComponent(key(list[0].track_name))}` +
+      `track_links?artist=eq.${encodeURIComponent(key(t.artist))}` +
+      `&track_name=eq.${encodeURIComponent(key(t.track_name))}` +
       `&select=artwork_url&limit=1`
     );
-    art = (rows && rows[0] && rows[0].artwork_url) || "";
+    const a = (rows && rows[0] && rows[0].artwork_url) || "";
+    if (ART_HOST.test(a)) { art = a; break; }
   }
 
   const appUrl = `https://tunemail.app/?p=${encodeURIComponent(slug)}`;
@@ -1274,6 +1344,7 @@ async function ensureTelegramWebhook(env) {
       repaired: false,
       pending: cur.info?.pending_update_count ?? 0,
       lastError: cur.info?.last_error_message || null,
+      lastErrorAt: cur.info?.last_error_date ? cur.info.last_error_date * 1000 : null,
     };
   }
 
@@ -1433,6 +1504,15 @@ export default {
             `User feedback is not reaching this chat. Silent for 6h.`
           );
         }
+      } else if (tg.checked && !tg.repaired && tg.was === undefined &&
+                 ((tg.lastErrorAt && Date.now() - tg.lastErrorAt < 3600e3) || tg.pending >= 20)) {
+        // Registered here and still not delivering: a stale secret or a crash
+        // refuses every update while the URL looks perfectly healthy. Both
+        // numbers were collected and then thrown away (finding 104).
+        if (await alarmAllowed("telegram-errors", 6 * 3600)) {
+          await notifyOps(env, `Telegram is failing to deliver here: ${tg.lastError || "no error text"}, ` +
+            `${tg.pending} update(s) waiting. Try GET /telegram-status?force=1&key=... . Silent for 6h.`);
+        }
       } else if (tg.checked === false) {
         // Same cooldown as the keepalive, and for the same reason: if Telegram
         // itself is unreachable this fires on every tick, and it fires into
@@ -1443,6 +1523,8 @@ export default {
           await notifyOps(env, `Could not check the Telegram webhook: ${tg.detail}. Silent for 6h.`);
         }
       }
+
+      await catchUpFeedback(env);
     })());
   },
 
@@ -1479,6 +1561,47 @@ export default {
   },
 };
 
+// Feedback that reached the database and not Telegram: a Telegram outage, a
+// worker error, or a browser closed before the notify call left. Those rows
+// waited for nobody, while the person had been told "Got it" (findings 77,
+// 103). Every cron tick sends up to five that are older than three minutes and
+// younger than two days, and records the message id so a reply can find them.
+async function catchUpFeedback(env) {
+  if (!env.SUPABASE_KEY || !env.TELEGRAM_TOKEN || !env.TELEGRAM_CHAT_ID) return;
+  const h = { apikey: env.SUPABASE_KEY, Authorization: `Bearer ${env.SUPABASE_KEY}` };
+  const since = new Date(Date.now() - 2 * 86400e3).toISOString();
+  const until = new Date(Date.now() - 3 * 60e3).toISOString();
+  let rows = [];
+  try {
+    const r = await fetch(
+      `${SUPABASE_URL}/rest/v1/feedback?telegram_message_id=is.null&app=eq.music-night` +
+      `&created_at=gte.${since}&created_at=lte.${until}` +
+      `&select=id,type,message,user_name,user_email,user_id,screenshot_url&order=created_at.asc&limit=5`,
+      { headers: h }
+    );
+    if (r.ok) rows = await r.json().catch(() => []);
+  } catch { return; }
+  for (const f of rows || []) {
+    const who = f.user_id ? (f.user_name || "a user") : `guest${f.user_email ? `, ${f.user_email}` : ", no email"}`;
+    const text = `Tunemail feedback, delivered late (${f.type || "other"}) from ${who}\n\n` +
+      `${String(f.message || "").slice(0, 3500)}${f.screenshot_url ? "\n\n(has a screenshot, open it in the app)" : ""}`;
+    try {
+      const tg = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text }),
+      });
+      const id = tg.ok ? (await tg.json().catch(() => null))?.result?.message_id : null;
+      if (!id) return;   // Telegram is down: the next tick tries again
+      await fetch(`${SUPABASE_URL}/rest/v1/feedback?id=eq.${f.id}`, {
+        method: "PATCH",
+        headers: { ...h, "Content-Type": "application/json" },
+        body: JSON.stringify({ telegram_message_id: id }),
+      });
+    } catch { return; }
+  }
+}
+
 async function route(request, env, ctx) {
     const url = new URL(request.url);
 
@@ -1493,6 +1616,15 @@ async function route(request, env, ctx) {
     // if it disagrees. No token passes through the caller's hands; the worker
     // already holds it. Nothing secret is returned: the URL is our own, and the
     // rest is delivery health.
+    // Both reach a third party (Telegram) or write with the service key on an
+    // anonymous GET, and the repair key could be guessed at any speed
+    // (finding 105). A person checking by hand needs a few a minute.
+    if (request.method === "GET" && (url.pathname === "/telegram-status" || url.pathname === "/keepalive")) {
+      if (await overLimit(env, `status:${clientIp(request)}`, 6, 60)) {
+        return json({ error: "Too many requests, try again in a minute" }, 429, cors());
+      }
+    }
+
     if (request.method === "GET" && url.pathname === "/telegram-status") {
       // Reading is open: the URL reported is our own and the rest is delivery
       // health. REPAIRING is not - it calls Telegram's API, and an endpoint that
@@ -1744,7 +1876,10 @@ async function route(request, env, ctx) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text, parse_mode: "MarkdownV2" }),
         });
-        if (!tg.ok) return json({ error: "Notification failed" }, 502, cors());
+        // The row is saved, so this is not a failure for the person: the cron
+        // sends it later (catchUpFeedback). Answering 502 here made the page
+        // say "Could not send" and the guest send it again (finding 103).
+        if (!tg.ok) return json({ ok: true, notified: false }, 200, cors());
         const messageId = (await tg.json().catch(() => null))?.result?.message_id;
         if (messageId) {
           await fetch(`${SUPABASE_URL}/rest/v1/feedback?id=eq.${id}`, {
@@ -1758,7 +1893,7 @@ async function route(request, env, ctx) {
           }).catch(() => {});
         }
       } catch {
-        return json({ error: "Notification failed" }, 502, cors());
+        return json({ ok: true, notified: false }, 200, cors());
       }
       return json({ ok: true }, 200, cors());
     }
@@ -1853,6 +1988,9 @@ async function route(request, env, ctx) {
             chat_id: env.TELEGRAM_CHAT_ID,
             text,
             parse_mode: "MarkdownV2",
+            // No preview: with one, Telegram's servers fetched the screenshot
+            // through the signed link and kept a copy (finding 80).
+            link_preview_options: { is_disabled: true },
           }),
         });
         // A rejected send used to pass silently and the feedback vanished.
@@ -1915,21 +2053,28 @@ async function route(request, env, ctx) {
         return new Response("OK", { status: 200 });
       }
 
-      // Second gate: only the owner's own chat may answer.
+      // Second gate: only the owner's own chat may answer. Anything else is
+      // dropped with a 200: a 403 makes Telegram retry the update and count it
+      // as a delivery error against the webhook (finding 101).
       if (String(message.chat?.id) !== String(env.TELEGRAM_CHAT_ID)) {
-        return new Response("Forbidden", { status: 403 });
+        return new Response("OK", { status: 200 });
       }
 
       // Preferred: ask the database which report this message announced. A
       // Telegram message_id is assigned by Telegram, so unlike a uuid parsed
       // out of message text there is no way for a person writing feedback to
       // influence it.
+      //
+      // Since migration 014 the client cannot write telegram_message_id, and
+      // the column is unique, so one message names one report (findings 99, 74).
       let feedbackId = null;
+      let earlierReply = null;
+      let dbDown = false;
       const repliedTo = message.reply_to_message.message_id;
       if (repliedTo) {
         try {
           const r = await fetch(
-            `${SUPABASE_URL}/rest/v1/feedback?telegram_message_id=eq.${repliedTo}&select=id&limit=1`,
+            `${SUPABASE_URL}/rest/v1/feedback?telegram_message_id=eq.${repliedTo}&select=id,reply&limit=2`,
             {
               headers: {
                 apikey: env.SUPABASE_KEY,
@@ -1939,9 +2084,18 @@ async function route(request, env, ctx) {
           );
           if (r.ok) {
             const rows = await r.json().catch(() => null);
-            if (Array.isArray(rows) && rows.length) feedbackId = rows[0].id;
-          }
-        } catch { /* fall through to the text form below */ }
+            if (Array.isArray(rows) && rows.length === 1) {
+              feedbackId = rows[0].id;
+              earlierReply = rows[0].reply || null;
+            }
+          } else dbDown = true;
+        } catch { dbDown = true; }
+      }
+
+      // The database not answering is not "that is not a report" (finding 102).
+      if (dbDown) {
+        await notifyOwner(env, "Nothing was sent: the database did not answer. Reply again in a minute.");
+        return new Response("OK", { status: 200 });
       }
 
       // Fallback for notifications sent before the id came out of the message.
@@ -1965,7 +2119,11 @@ async function route(request, env, ctx) {
         return new Response("OK", { status: 200 });
       }
 
+      // A second reply adds to the first instead of replacing it: the person
+      // may not have read the first one yet (finding 106).
+      const fullReply = earlierReply ? `${earlierReply}\n\n${replyText}` : replyText;
       let updated = [];
+      let saveFailed = false;
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/feedback?id=eq.${feedbackId}`, {
           method: "PATCH",
@@ -1978,14 +2136,19 @@ async function route(request, env, ctx) {
             "Prefer": "return=representation",
           },
           body: JSON.stringify({
-            reply: replyText,
+            reply: fullReply,
             replied_at: new Date().toISOString(),
             read_by_user: false,
           }),
         });
         if (res.ok) updated = await res.json().catch(() => []);
+        else saveFailed = true;
       } catch {
-        updated = [];
+        saveFailed = true;
+      }
+      if (saveFailed) {
+        await notifyOwner(env, "Nothing was sent: the reply could not be saved. Reply again in a minute.");
+        return new Response("OK", { status: 200 });
       }
 
       // A guest has no account to read the reply in. It is still stored, but

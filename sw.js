@@ -3,7 +3,7 @@
  * Bump CACHE_VERSION on every deploy that changes the precached files below,
  * otherwise returning visitors keep the old shell until the cache is evicted.
  */
-const CACHE_VERSION = 'v98';
+const CACHE_VERSION = 'v99';
 const CACHE_NAME = `tunemail-${CACHE_VERSION}`;
 
 /* Same-origin shell. Without any one of these the page cannot render, so a
@@ -25,6 +25,13 @@ const SHELL = [
   // otherwise show the wordmark with a hole beside it.
   './icons/mark-96.png',
   './privacy.html',
+  // The two libraries, served from here since v99 at pinned versions: the CDN
+  // copy of supabase-js floated on @2, so any new 2.x ran in the web app and
+  // the store build untested and unchecked, and an offline start with an
+  // empty cache had no client at all (findings 82, 6). The ?v= must match the
+  // script tags in index.html exactly.
+  './vendor/supabase.js?v=2.112.4',
+  './vendor/Sortable.min.js?v=1.15.2',
   './fonts/bebas-neue-latin.woff2',
   './fonts/bebas-neue-latin-ext.woff2',
   './fonts/dm-sans-latin.woff2',
@@ -39,10 +46,7 @@ const SHELL = [
  * shell, despite what this comment used to claim: these come from somebody
  * else's CDN, and letting their bad minute cost us the entire offline cache was
  * the defect. Cached when they arrive, skipped when they do not. */
-const VENDOR = [
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
-  'https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js',
-];
+const VENDOR = [];
 
 /* Hosts whose GET responses we keep in the cache as we see them. */
 const RUNTIME_HOSTS = new Set([
@@ -167,6 +171,9 @@ async function navigation(request) {
       fetch(request, { cache: 'reload' }),
       new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), 3500)),
     ]);
+    // A server error is not the app: GitHub Pages answering 5xx used to be
+    // shown instead of the working shell in the cache (finding 9).
+    if (res.status >= 500) throw new Error(`server ${res.status}`);
     if (res.ok) await put(cache, './index.html', res.clone());
     return res;
   } catch (err) {
