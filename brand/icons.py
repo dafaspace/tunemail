@@ -20,7 +20,7 @@ def shot(name, size, frac, bg='transparent', mono=False, circle=False):
     io.open(tmp,'w').write(page(size, frac, bg, mono, circle))
     dst = os.path.join(OUT, name)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
-    subprocess.run([CH,'--headless','--disable-gpu','--hide-scrollbars',
+    subprocess.run([CH,'--headless','--disable-features=MacAppCodeSignClone','--disable-gpu','--hide-scrollbars',
         '--default-background-color=00000000', f'--screenshot={dst}',
         f'--window-size={size},{size}','--force-device-scale-factor=1',
         '--virtual-time-budget=3000', f'file://{tmp}'],
