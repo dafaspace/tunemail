@@ -482,7 +482,7 @@ button {
       padding: 0 10px; font-size: 12.5px; color: var(--primary-text);
       text-decoration: none;
     }
-    .review-link:hover { text-decoration: underline; }
+    @media (hover: hover) { .review-link:hover { text-decoration: underline; } }
     .review-actions { display: flex; gap: 6px; }
 
     .playlist-filter {
@@ -524,7 +524,7 @@ button {
       text-decoration: none;
       cursor: pointer;
     }
-    .auth-footer a:hover { text-decoration: underline; }
+    @media (hover: hover) { .auth-footer a:hover { text-decoration: underline; } }
 
     /* ── Check email screen ─────────────────────────────────────────── */
     .check-email-icon {
@@ -991,11 +991,16 @@ button {
       cursor: pointer; white-space: nowrap;
       transition: color 150ms, border-color 150ms, background 150ms;
     }
-    .platform-expand:hover {
-      color: var(--text); border-color: rgba(255,255,255,0.2);
-      background: rgba(255,255,255,0.07);
+    /* Hover only where there is a pointer that hovers. On a phone :hover sticks
+       to whatever was tapped last, so + More kept an underline after the tap
+       (Dafa, 1 Dec). The underline itself is gone: a bordered button already
+       answers the pointer with its border and fill. */
+    @media (hover: hover) {
+      .platform-expand:hover {
+        color: var(--text); border-color: rgba(255,255,255,0.2);
+        background: rgba(255,255,255,0.07);
+      }
     }
-    .platform-expand:hover { text-decoration: underline; }
 
     /* ── AudD button ────────────────────────────────────────────────── */
     #btn-recognise:hover {
@@ -1516,7 +1521,7 @@ button {
       cursor: pointer;
       padding: 2px 0;
     }
-    .direct-links-toggle:hover { text-decoration: underline; }
+    @media (hover: hover) { .direct-links-toggle:hover { text-decoration: underline; } }
     .direct-links-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1797,7 +1802,7 @@ button {
       display: inline-flex; align-items: center;
       min-height: 44px; padding: 0 10px;
     }
-    .public-footer-quiet a:hover { color: var(--text); text-decoration: underline; }
+    @media (hover: hover) { .public-footer-quiet a:hover { color: var(--text); text-decoration: underline; } }
 
     .public-footer {
       text-align: center;

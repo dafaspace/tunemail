@@ -54,7 +54,7 @@
   </nav>
 
   <h1>Privacy Policy</h1>
-  <p class="updated">Last updated: 13 October 2026</p>
+  <p class="updated">Last updated: 9 November 2026</p>
 
   <p>Tunemail lets you send someone music so it opens in whatever streaming
   service they already use. It is built and run by one person, Daniel Fainberg
@@ -63,9 +63,14 @@
   any kind.</p>
 
   <h2>What you can do without an account</h2>
-  <p>Opening a shared playlist page, browsing public playlists, and playing
-  30-second previews require no account and create no records about you. Guest
-  browsing inside the app stores nothing anywhere.</p>
+  <p>Opening a shared playlist page and playing 30-second previews require no
+  account and create no records about you. Guest browsing inside the app
+  stores nothing anywhere. To limit abuse, the address your request comes from
+  is counted for a minute or an hour (how many lookups, how many messages) and
+  then forgotten; it is not stored with anything else.</p>
+  <p>A shared page can show a Spotify, Apple Music, Deezer or SoundCloud
+  player. It does not load until you tap it; once it does, that service sees
+  your visit as on its own site, under its own policy.</p>
 
   <h2>What is collected when you create an account</h2>
   <ul>
@@ -76,14 +81,22 @@
     <li><strong>Your playlists and tracks.</strong> Artist names, track titles,
     albums, durations, and links. Private playlists are visible only to you,
     enforced at the database level. Public ones are visible to anyone holding
-    the link.</li>
+    the link, and are not listed anywhere. Sharing a single track makes a
+    one-track public playlist of the same kind.</li>
+    <li><strong>Songs you identify</strong> (App Store and Google Play versions).
+    When you are signed in, each song you identify is saved to a private
+    playlist called Heard, with an Undo right after; you can delete any of them
+    later.</li>
     <li><strong>Feedback you send.</strong> The message, your display name, and
-    your email, so a reply can reach you inside the app. If you attach a
-    screenshot it is stored in a private bucket that only you and the developer
-    can read, never on a public address, and deleting the message deletes the
-    picture with it. Without an account you can still send a message: then only
-    the text is kept, with an email address only if you choose to give one, and
-    it is used for nothing but answering you.</li>
+    your email, so a reply can reach you inside the app, plus the app version
+    and your browser's own description of itself (the user agent), which says
+    which device and browser a bug happened on. If you attach a screenshot it is
+    stored in a private bucket that only you and the developer can read, and
+    deleting the message deletes the picture with it. Without an account you
+    can still send a message: then the text, the app version and the user agent
+    are kept, with an email address only if you choose to give one, used for
+    nothing but answering you. Messages are kept until you delete them, or
+    delete your account, which deletes them all.</li>
     <li><strong>Link corrections you submit.</strong> If you suggest a direct
     link for a track, the suggestion is stored with your account id for review.</li>
   </ul>
@@ -96,20 +109,32 @@
       <li><strong>GitHub Pages</strong> serves the app itself and keeps ordinary
       web server logs, including IP addresses, under GitHub's own policy.</li>
       <li><strong>Cloudflare Workers</strong> render shared link cards, relay
-      feedback, and resolve track codes. Requests pass through; nothing personal
-      is stored there.</li>
+      feedback, and resolve track codes. Requests pass through; the only thing
+      kept is the short-lived request count described above.</li>
       <li><strong>Apple (iTunes Search and Apple Music API)</strong> receives
       artist and track names, or track codes, to fetch artwork, previews and
-      exact links. Never anything about you.</li>
-      <li><strong>Deezer</strong> receives track codes for the same purpose.
-      Never anything about you.</li>
-      <li><strong>Spotify</strong> is contacted only if you connect it to import
-      your playlists. You sign in on Spotify's own page; Tunemail receives a
-      temporary read-only token and the contents of the playlists you pick, and
-      never sees your Spotify password.</li>
+      exact links. Your browser asks iTunes Search itself, so Apple sees your
+      address as for any website; the Apple Music API is asked by the worker.</li>
+      <li><strong>Deezer, Spotify, Tidal and Bandcamp</strong> are asked by the
+      worker, with track codes or artist and track names, to find the same
+      recording there. They see the worker, never you.</li>
+      <li><strong>MusicBrainz</strong> suggests artists and titles as you type
+      them on the Search tab. Your browser sends what you type to
+      musicbrainz.org, which sees your address as for any website.</li>
+      <li><strong>Spotify sign-in</strong> happens only if you connect Spotify to
+      import your playlists. You sign in on Spotify's own page; Tunemail
+      receives a temporary read-only token and the contents of the playlists you
+      pick, and never sees your Spotify password.</li>
+      <li><strong>Apple Music library</strong> (App Store version): only if you
+      allow it when asked, to add a song to your own library. Tunemail does not
+      read or store your library.</li>
       <li><strong>Telegram</strong> delivers feedback messages to the developer
       personally: your display name and the message text, or for a message sent
-      without an account, the text and the email you gave, if any.</li>
+      without an account, the text and the email you gave, if any. A screenshot
+      is not sent: the message carries a private link to it that works for 30
+      days, and the link preview is switched off so Telegram does not fetch the
+      picture. Deleting a message in the app does not remove the copy already
+      delivered to that chat.</li>
     </ul>
   </div>
   <p>Streaming links on playlist pages lead to the platforms themselves
@@ -125,9 +150,9 @@
   the phone itself and sends only that signature. The audio is not uploaded, not
   stored, and not sent to us. We never receive it and never receive the
   signature either.</p>
-  <p>What comes back is the name of the recording. If you then add it to a
-  playlist, the artist and title are saved the same way a track you typed in
-  would be. If you do not, nothing is kept.</p>
+  <p>What comes back is the name of the recording. When you are signed in, it
+  is saved to your private Heard playlist (Undo removes it at once). When you
+  are not, nothing is kept.</p>
   <p>The browser version does not have this feature and never asks for the
   microphone.</p>
 

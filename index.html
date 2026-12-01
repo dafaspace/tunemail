@@ -232,6 +232,8 @@
       text-align: center;
     }
 
+    .auth-note { font-size: 14px; line-height: 1.45; color: var(--text); margin: -6px 0 16px; }
+
     .auth-card {
       width: 100%;
       max-width: 360px;
@@ -344,7 +346,7 @@ button {
     .btn-secondary {
       background: transparent;
       border: 1px solid rgba(124,58,237,0.5);
-      color: #a78bfa;
+      color: var(--primary-text);
     }
     .btn-secondary:hover { background: var(--primary-soft); }
 
@@ -397,6 +399,9 @@ button {
       background: var(--primary-soft); overflow: hidden;
     }
     .track-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    /* hidden must win: the display below overrode it, so a track with no
+       preview showed a play button that did nothing (D2). */
+    .track-play[hidden] { display: none; }
     .track-play {
       position: absolute; inset: 0;
       width: 100%; height: 100%; padding: 0; border: none;
@@ -473,10 +478,10 @@ button {
     .review-meta { font-size: 12px; color: var(--muted); }
     .review-link {
       display: inline-flex; align-items: center; min-height: 44px;
-      padding: 0 10px; font-size: 12.5px; color: var(--accent-text, #a78bfa);
+      padding: 0 10px; font-size: 12.5px; color: var(--primary-text);
       text-decoration: none;
     }
-    .review-link:hover { text-decoration: underline; }
+    @media (hover: hover) { .review-link:hover { text-decoration: underline; } }
     .review-actions { display: flex; gap: 6px; }
 
     .playlist-filter {
@@ -514,11 +519,11 @@ button {
       font-size: 13px;
     }
     .auth-footer a {
-      color: #a78bfa;
+      color: var(--primary-text);
       text-decoration: none;
       cursor: pointer;
     }
-    .auth-footer a:hover { text-decoration: underline; }
+    @media (hover: hover) { .auth-footer a:hover { text-decoration: underline; } }
 
     /* ── Check email screen ─────────────────────────────────────────── */
     .check-email-icon {
@@ -578,7 +583,7 @@ button {
       border-radius: 50%;
       background: var(--primary-soft);
       border: 1px solid var(--primary-border);
-      color: #a78bfa;
+      color: var(--primary-text);
       font-family: var(--font-text);
       font-size: 15px;
       cursor: pointer;
@@ -718,7 +723,7 @@ button {
     .badge-text { position: relative; top: 1px; }
     .badge-public {
       background: rgba(124,58,237,0.15);
-      color: #a78bfa;
+      color: var(--primary-text);
       border: 1px solid var(--primary-border);
     }
     .badge-private {
@@ -774,7 +779,7 @@ button {
     .platform-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 10px 5px;
       margin-top: 9px;
     }
     .platform-btn {
@@ -811,6 +816,15 @@ button {
       gap: 0;
     }
     .platform-btn svg, .platform-btn img { width: 18px; height: 18px; }
+    /* Decision A (_Tastebook, 8 Nov): the 44px hit floor as an invisible
+       ::after centred on the control, on these two only. A blanket floor in
+       dense rows made neighbouring floors overlap and the last button take its
+       neighbour's edge; the rows are spaced 10px so 34 + 10 is exactly 44. */
+    .platform-btn::after, .platform-expand::after {
+      content: ''; position: absolute; left: 50%; top: 50%;
+      width: max(100%, 44px); height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
     /* The exception is marked, not the rule. Every exact link used to carry a
        filled purple tick on its corner, and once ISRCs made exact the normal
        case that was four badges on four icons - read on a real phone 12 Oct
@@ -822,11 +836,18 @@ button {
     }
     .platform-btn .platform-search svg { width: 10px; height: 10px; }
 
+    /* Sticky to the sheet's real bottom edge. bottom: 0 sticks inside the
+       scroller's padding, so the list showed through the 32px below the bar
+       (D4); the negative offset equals the .modal bottom padding. */
+    /* Decision G: one face and one case per row, the main button's. Import,
+       JSON and CSV were DM Sans beside "+ Add Track" in Bebas. */
+    .detail-actions .btn { font-family: var(--font-display); font-size: 15px; letter-spacing: .05em; font-weight: 400; }
     .detail-actions {
-      position: sticky; bottom: 0; z-index: 2;
+      position: sticky; bottom: calc(-32px - env(safe-area-inset-bottom)); z-index: 2;
       margin-top: 12px;
+      margin-bottom: calc(-32px - env(safe-area-inset-bottom));
       display: flex; gap: 12px;
-      padding: 12px 0 calc(4px + env(safe-area-inset-bottom));
+      padding: 12px 0 calc(36px + 2 * env(safe-area-inset-bottom));
       background: var(--surface);
       /* a fade rather than a hard edge, so the list reads as continuing under it */
       box-shadow: 0 -12px 12px -12px rgba(0,0,0,0.6);
@@ -904,7 +925,7 @@ button {
     }
     .csv-guide-title {
       font-family: var(--font-text); font-weight: 600; font-size: 12.5px;
-      letter-spacing: .05em; color: #a78bfa; margin-bottom: 8px;
+      letter-spacing: .05em; color: var(--primary-text); margin-bottom: 8px;
     }
     .csv-steps { margin: 0 0 10px; padding-left: 18px; }
     .csv-steps li {
@@ -959,6 +980,7 @@ button {
     .fb-attach-preview button { color: #f87171; border-color: rgba(248,113,113,0.3); }
 
     .platform-expand {
+      position: relative;
       display: inline-flex; align-items: center; justify-content: center;
       min-height: 34px; padding: 0 12px;
       border: 1px solid var(--border); border-radius: 8px;
@@ -968,11 +990,16 @@ button {
       cursor: pointer; white-space: nowrap;
       transition: color 150ms, border-color 150ms, background 150ms;
     }
-    .platform-expand:hover {
-      color: var(--text); border-color: rgba(255,255,255,0.2);
-      background: rgba(255,255,255,0.07);
+    /* Hover only where there is a pointer that hovers. On a phone :hover sticks
+       to whatever was tapped last, so + More kept an underline after the tap
+       (Dafa, 1 Dec). The underline itself is gone: a bordered button already
+       answers the pointer with its border and fill. */
+    @media (hover: hover) {
+      .platform-expand:hover {
+        color: var(--text); border-color: rgba(255,255,255,0.2);
+        background: rgba(255,255,255,0.07);
+      }
     }
-    .platform-expand:hover { text-decoration: underline; }
 
     /* ── AudD button ────────────────────────────────────────────────── */
     #btn-recognise:hover {
@@ -1197,11 +1224,12 @@ button {
       width: 100%;
       max-width: 480px;
       max-height: min(88vh, calc(100dvh - env(safe-area-inset-top) - 24px));
-      padding-bottom: env(safe-area-inset-bottom);
       overflow-y: auto;
       transform: translateY(100%);
       transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);
-      padding: 0 0 32px;
+      /* One declaration: the shorthand used to come after padding-bottom and
+         cancel the home-indicator inset (D3). Shared ancestry with Cinemail. */
+      padding: 0 0 calc(32px + env(safe-area-inset-bottom));
     }
     .overlay.open .modal {
       transform: translateY(0);
@@ -1486,13 +1514,13 @@ button {
     .direct-links-toggle {
       font-family: var(--font-text);
       font-size: 11px;
-      color: #a78bfa;
+      color: var(--primary-text);
       background: none;
       border: none;
       cursor: pointer;
       padding: 2px 0;
     }
-    .direct-links-toggle:hover { text-decoration: underline; }
+    @media (hover: hover) { .direct-links-toggle:hover { text-decoration: underline; } }
     .direct-links-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1609,7 +1637,7 @@ button {
     }
     .fb-reply-label {
       font-size: 10px;
-      color: #a78bfa;
+      color: var(--primary-text);
       font-weight: 600;
       letter-spacing: 0.5px;
       text-transform: uppercase;
@@ -1634,18 +1662,28 @@ button {
       letter-spacing: 0.04em;
       font-weight: 600;
     }
-    .fb-type-btn { min-height: 44px;
-      flex: 1;
-      padding: 7px;
-      border-radius: 8px;
-      background: transparent;
-      border: 1px solid rgba(255,255,255,0.15);
-      color: #aaa;
-      font-family: var(--font-text);
-      font-size: 12px;
-      cursor: pointer;
-      transition: all 0.15s;
+    /* The choice of kind is a segmented control at the top: one group,
+       smaller, in text type. Cancel and Send at the bottom are the decision,
+       full height in display type. Two rows of equal outlined buttons read as
+       one row of six (_Tastebook rule, 8 Nov: options and confirmation are told
+       apart by place and size). The 44px floor is an ::after, as decision A. */
+    .fb-types {
+      display: flex; gap: 0; margin-bottom: 14px;
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 3px;
     }
+    .fb-type-btn {
+      position: relative;
+      flex: 1; min-height: 34px; padding: 0 8px; gap: 6px;
+      border-radius: 7px; border: none;
+      background: transparent; color: #aaa;
+      font-family: var(--font-text); font-size: 12.5px;
+      cursor: pointer; transition: background 0.15s, color 0.15s;
+    }
+    .fb-type-btn::after {
+      content: ''; position: absolute; left: 0; right: 0; top: 50%;
+      height: 44px; transform: translateY(-50%);
+    }
+    .fb-type-btn.on { background: var(--primary-soft); color: var(--primary-text); }
     .feedback-textarea {
       width: 100%;
       min-height: 90px;
@@ -1680,12 +1718,12 @@ button {
       background: rgba(255,255,255,0.05);
       border: 1px solid rgba(255,255,255,0.1);
       color: #aaa;
-      font-family: var(--font-text);
-      font-size: 13px;
-      letter-spacing: .04em;
+      font-family: var(--font-display);
+      font-size: 15px;
+      letter-spacing: .05em;
       cursor: pointer;
       transition: all 0.15s;
-      font-weight: 600;
+      font-weight: 400;
     }
     .fb-btn-cancel:hover { background: rgba(255,255,255,0.08); color: #ccc; }
     .fb-btn-send { min-height: 44px;
@@ -1695,12 +1733,12 @@ button {
       background: var(--primary);
       border: none;
       color: #fff;
-      font-family: var(--font-text);
-      font-size: 13px;
-      letter-spacing: .04em;
+      font-family: var(--font-display);
+      font-size: 15px;
+      letter-spacing: .05em;
       cursor: pointer;
       transition: opacity 0.15s;
-      font-weight: 600;
+      font-weight: 400;
     }
     .fb-btn-send:hover { opacity: 0.88; }
     .fb-btn-send:disabled { opacity: 0.5; cursor: default; }
@@ -1740,7 +1778,15 @@ button {
       padding: 10px 14px; border-left: 3px solid var(--primary);
       background: var(--primary-soft); border-radius: 0 8px 8px 0;
       font-size: 14px; font-style: italic; color: #d8d4e4; line-height: 1.55;
+      white-space: pre-line; overflow-wrap: anywhere;
     }
+    .embed-load {
+      width: 100%; flex-direction: column; gap: 6px;
+      border: 1px solid var(--border); border-radius: 12px;
+      background: var(--surface); color: var(--text);
+      font-family: var(--font-text); font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .embed-load .embed-load-sub { font-size: 12.5px; font-weight: 400; color: #8a8a96; }
     .public-footer-quiet {
       margin-top: 2px; text-align: center;
       font-size: 12px; color: var(--muted);
@@ -1755,7 +1801,7 @@ button {
       display: inline-flex; align-items: center;
       min-height: 44px; padding: 0 10px;
     }
-    .public-footer-quiet a:hover { color: var(--text); text-decoration: underline; }
+    @media (hover: hover) { .public-footer-quiet a:hover { color: var(--text); text-decoration: underline; } }
 
     .public-footer {
       text-align: center;
@@ -1826,7 +1872,7 @@ button {
     .public-footer-hint {
       font-family: var(--font-text);
       font-size: 11px;
-      color: rgba(255,255,255,0.2);
+      color: #8a8a96;   /* decision B: the family grey; rgba(255,255,255,.2) read at 1.9:1 */
       letter-spacing: 0.2px;
     }
     .public-footer-join {
@@ -1882,7 +1928,7 @@ button {
     .w-full { width: 100%; }
     .text-muted { color: var(--muted); }
     .text-accent { color: var(--accent); }
-    .text-primary { color: #a78bfa; }
+    .text-primary { color: var(--primary-text); }
   
     /* Headings in Georgian, Hebrew, Arabic and Japanese: the partner faces at 700, and
        Georgian condensed to sit beside Bebas Neue (_Tastebook, 3 and 6 Nov 2026). Keyed
@@ -1932,6 +1978,7 @@ button {
       <div class="auth-tagline">Share music that opens wherever they listen</div>
       <div class="auth-card">
         <h2>Welcome Back</h2>
+        <p class="auth-note" data-auth-note hidden></p>
         <div id="signin-error" class="error-msg"></div>
         <div class="form-group">
           <label>Email</label>
@@ -1945,13 +1992,13 @@ button {
           <button class="btn btn-primary" id="btn-signin">Sign In</button>
         </div>
         <div style="margin-top:12px;text-align:center">
-          <a id="link-to-forgot" style="font-size:12px;color:var(--muted);cursor:pointer">Forgot password?</a>
+          <a id="link-to-forgot" role="button" tabindex="0" style="font-size:12px;color:var(--muted);cursor:pointer">Forgot password?</a>
         </div>
       </div>
       <div class="auth-footer">
-        No account? <a id="link-to-signup">Create one</a>
+        No account? <a id="link-to-signup" role="button" tabindex="0">Create one</a>
         <span aria-hidden="true"> &middot; </span>
-        <a id="link-browse-guest">Back to Tunemail</a>
+        <a id="link-browse-guest" role="button" tabindex="0">Back to Tunemail</a>
       </div>
     </div>
   </div>
@@ -1963,6 +2010,7 @@ button {
       <div class="auth-tagline">Share music that opens wherever they listen</div>
       <div class="auth-card">
         <h2>Create Account</h2>
+        <p class="auth-note" data-auth-note hidden></p>
         <div id="signup-error" class="error-msg"></div>
         <div class="form-group">
           <label>Display Name</label>
@@ -1981,9 +2029,9 @@ button {
         </div>
       </div>
       <div class="auth-footer">
-        Already have an account? <a id="link-to-signin">Sign in</a>
+        Already have an account? <a id="link-to-signin" role="button" tabindex="0">Sign in</a>
         <span aria-hidden="true"> &middot; </span>
-        <a id="link-signup-back">Back to Tunemail</a>
+        <a id="link-signup-back" role="button" tabindex="0">Back to Tunemail</a>
       </div>
     </div>
   </div>
@@ -2023,7 +2071,7 @@ button {
         </div>
       </div>
       <div class="auth-footer">
-        Remembered it? <a id="link-forgot-to-signin">Sign in</a>
+        Remembered it? <a id="link-forgot-to-signin" role="button" tabindex="0">Sign in</a>
       </div>
     </div>
   </div>
@@ -2192,7 +2240,7 @@ button {
             width:68px;height:68px;border-radius:50%;border:none;cursor:pointer;
             background:rgba(124,58,237,0.12);
             border:1.5px solid rgba(124,58,237,0.35);
-            color:#a78bfa;
+            color:var(--primary-text);
             display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
             transition:all 0.2s;
           ">
@@ -2203,7 +2251,7 @@ button {
             </svg>
             <span style="font-family:var(--font-text);font-size:10px;font-weight:700;letter-spacing:.08em;line-height:1">TAP</span>
           </button>
-          <div id="recognise-status" style="font-size:11px;color:#a78bfa;font-family:var(--font-text);margin-top:10px;min-height:16px"></div>
+          <div id="recognise-status" style="font-size:11px;color:var(--primary-text);font-family:var(--font-text);margin-top:10px;min-height:16px"></div>
           </div>
           <!-- What was heard, in place of the button that heard it. Filled by
                heardShow(); see the CSS note on .heard-card for where it comes from. -->
@@ -2299,7 +2347,7 @@ button {
     <div id="tab-playlists" class="tab-panel">
       <div class="section-header">
         <span class="section-title">My Playlists</span>
-        <button class="btn btn-primary btn-sm" id="btn-new-playlist">+ New</button>
+        <button class="btn btn-primary btn-sm" id="btn-new-playlist" style="width:auto">+ New</button>
       </div>
       <div id="playlists-sort-bar" style="display:flex;gap:6px;margin-bottom:12px">
         <button class="sort-pill active" data-sort="position">Custom</button>
@@ -2320,13 +2368,6 @@ button {
       </div>
     </div>
 
-    <!-- ── TAB: Discover ────────────────────────────────────────────── -->
-    <div id="tab-shared" class="tab-panel">
-      <div id="discover-list">
-        <div class="loading-dots"><span></span><span></span><span></span></div>
-      </div>
-    </div>
-
     <!-- Tab Bar -->
     <nav class="tabbar" aria-label="Main sections">
       <button class="tab-btn active" data-tab="search">
@@ -2336,10 +2377,6 @@ button {
       <button class="tab-btn" data-tab="playlists">
         <span class="tab-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><path d="M3 6l1 1-1 1"/><path d="M3 12l1 1-1 1"/><path d="M3 18l1 1-1 1"/></svg></span>
         <span>Playlists</span>
-      </button>
-      <button class="tab-btn" data-tab="shared">
-        <span class="tab-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
-        <span>Discover</span>
       </button>
     </nav>
 
@@ -2436,7 +2473,7 @@ button {
         <!-- Share row (shown when public) -->
         <div id="detail-share-row" style="display:none;margin-bottom:12px">
           <div style="background:var(--primary-soft);border:1px solid var(--primary-border);border-radius:8px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <span style="font-size:12px;color:#a78bfa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="detail-share-url"></span>
+            <span style="font-size:12px;color:var(--primary-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="detail-share-url"></span>
             <button class="btn btn-secondary btn-sm" id="btn-copy-link" style="flex-shrink:0">Copy</button>
           </div>
         </div>
@@ -2477,18 +2514,18 @@ button {
             </p>
             <button class="btn btn-primary" id="btn-spotify-connect" style="width:200px">Connect Spotify</button>
           </div>
-          <!-- Replaces the button in the store builds. See the comment on
-               IS_NATIVE_SHELL below for why connecting cannot work there. -->
-          <div id="spotify-step-native" style="display:none;text-align:center;padding:16px 0 24px">
-            <div style="font-family:var(--font-display);font-size:18px;letter-spacing:1px;margin-bottom:8px">Bring a file instead</div>
-            <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:20px">
-              Connecting Spotify is not available in the app.<br/>
-              Export your playlist to CSV with any Spotify exporter,<br/>
-              then import the file here. Files with an ISRC column<br/>
-              give exact links on every platform straight away.
-            </p>
-            <button class="btn btn-primary" id="btn-spotify-to-csv" style="width:200px">Import a CSV</button>
-          </div>
+        </div>
+        <!-- Replaces the button in the store builds. See the comment on
+             IS_NATIVE_SHELL below for why connecting cannot work there. -->
+        <div id="spotify-step-native" style="display:none;text-align:center;padding:16px 0 24px">
+          <div style="font-family:var(--font-display);font-size:18px;letter-spacing:1px;margin-bottom:8px">Bring a file instead</div>
+          <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:20px">
+            Connecting Spotify is not available in the app.<br/>
+            Export your playlist to CSV with any Spotify exporter,<br/>
+            then import the file here. Files with an ISRC column<br/>
+            give exact links on every platform straight away.
+          </p>
+          <button class="btn btn-primary" id="btn-spotify-to-csv" style="width:200px">Import a CSV</button>
         </div>
         <!-- Step 2: Select playlist -->
         <div id="spotify-step-select" style="display:none">
@@ -2547,7 +2584,7 @@ button {
             <input type="file" id="csv-file-input" accept=".csv" style="display:none" />
             <p id="csv-isrc-note" style="display:none;font-size:12px;line-height:1.5;margin-top:8px"></p>
           </label>
-          <div id="csv-file-name" style="font-size:12px;color:#a78bfa;margin-top:8px;display:none"></div>
+          <div id="csv-file-name" style="font-size:12px;color:var(--primary-text);margin-top:8px;display:none"></div>
         </div>
 
         <!-- Text tab -->
@@ -2586,11 +2623,11 @@ button {
       </div>
       <div class="modal-body">
         <div style="text-align:center;padding:8px 0 20px">
-          <div style="width:56px;height:56px;border-radius:50%;background:var(--primary-soft);border:2px solid var(--primary-border);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:24px;color:#a78bfa;margin:0 auto 12px" id="account-avatar">U</div>
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--primary-soft);border:2px solid var(--primary-border);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:24px;color:var(--primary-text);margin:0 auto 12px" id="account-avatar">U</div>
           <div style="font-family:var(--font-display);font-size:18px;letter-spacing:0.5px" id="account-name">User</div>
           <div style="font-size:12px;color:var(--muted)" id="account-email"></div>
           <div id="account-profile-link" style="display:none;margin-top:6px">
-            <a id="account-profile-url" href="#" target="_blank" style="font-size:12px;color:#a78bfa;text-decoration:none"><svg class="g" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg> music-night/?u=...</a>
+            <a id="account-profile-url" href="#" target="_blank" style="font-size:12px;color:var(--primary-text);text-decoration:none"><svg class="g" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg> music-night/?u=...</a>
           </div>
         </div>
         <div class="divider"></div>
@@ -2719,7 +2756,7 @@ button {
       <div style="font-family:var(--font-text);color:var(--primary-text);font-size:11.5px;font-weight:700;letter-spacing:.1em;margin-bottom:3px">FEEDBACK</div>
       <div style="font-family:var(--font-display);font-size:19px;margin-bottom:14px;line-height:1.2">Share a thought or report a bug</div>
       <div class="feedback-modal-label">Type</div>
-      <div style="display:flex;gap:8px;margin-bottom:14px">
+      <div class="fb-types" role="group" aria-label="Kind of message">
         <button id="fb-type-bug"   onclick="setFbType('bug')"   class="fb-type-btn"><svg class="g" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5l-9.4 9.4a2.1 2.1 0 0 1-3-3z"/></svg> Bug</button>
         <button id="fb-type-idea"  onclick="setFbType('idea')"  class="fb-type-btn"><svg class="g" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z"/></svg> Idea</button>
         <button id="fb-type-other" onclick="setFbType('other')" class="fb-type-btn"><svg class="g" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Other</button>
@@ -2758,8 +2795,11 @@ button {
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<!-- Served from here at pinned versions (findings 82, 6). supabase.js is
+     byte-identical to Cinemail's app/supabase.js (2.112.4). sw.js precaches
+     these exact URLs: change the version in both places. -->
+<script src="vendor/supabase.js?v=2.112.4"></script>
+<script src="vendor/Sortable.min.js?v=1.15.2"></script>
 <script>
 // ── Config ────────────────────────────────────────────────────────────
 // Derived, never hardcoded: the previous domain survived in eight places after
@@ -2827,7 +2867,7 @@ let isGuest = false;
 // The tab a guest was on when they went to sign in, so "Back to Tunemail"
 // returns them there rather than to a home they did not choose. Found by the
 // audit of 13 Oct: Share sent a guest to sign-up, and the only way out landed
-// in Discover, away from the song they had just pasted.
+// in Discover (since removed), away from the song they had just pasted.
 let guestReturnTab = 'search';
 
 function currentTabName() {
@@ -2898,7 +2938,6 @@ function showTab(name) {
   }
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
-  if (name === 'shared') loadDiscover();
 }
 
 // ── Modal management ──────────────────────────────────────────────────
@@ -2914,6 +2953,11 @@ function openModal(id) {
 }
 function closeModal(id) {
   document.getElementById(id).classList.remove('open');
+  if (id === 'overlay-confirm' && confirmReturnTo) {
+    const back = confirmReturnTo;
+    confirmReturnTo = null;
+    if (!confirmAccepted || confirmReturnOnOk) document.getElementById(back)?.classList.add('open');
+  }
 }
 
 // ── Toast ─────────────────────────────────────────────────────────────
@@ -3024,6 +3068,13 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 });
 
 // ── Auth screen links ─────────────────────────────────────────────────
+// These are <a> with no href, which a keyboard skips: Tab went past "Create
+// one", "Forgot password?" and "Back to Tunemail" (finding 88). They carry
+// role="button" and tabindex="0", and Enter or Space presses them.
+document.addEventListener('keydown', (e) => {
+  const el = e.target.closest?.('a[role="button"]');
+  if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); el.click(); }
+});
 document.getElementById('link-to-signup').addEventListener('click', () => {
   clearAuthError('signup-error');
   showScreen('signup');
@@ -3081,21 +3132,35 @@ document.getElementById('btn-reset').addEventListener('click', async () => {
   const label = btn.textContent;
   btn.textContent = '…'; btn.disabled = true;
 
-  let saved = null;
+  let saved = null, update = null;
   try {
     // A request that hangs rather than fails leaves the button on "…" for ever
     // and never reaches the catch, which looks exactly like a slow success. The
     // race gives it an end: twenty seconds is longer than any honest round trip
     // and short enough that nobody has walked away yet.
+    //
+    // The request is not cancelled by the race and may still land, so the
+    // message cannot say it failed (finding 8): it says the outcome is not
+    // known yet, and a late success is reported when it arrives.
+    update = sbClient.auth.updateUser({ password: p1 });
     saved = await Promise.race([
-      sbClient.auth.updateUser({ password: p1 }),
-      new Promise((_, rej) => setTimeout(
-        () => rej(new Error('That took too long. Check your connection and try again.')), 20000)),
+      update,
+      new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error(
+        'No answer yet. The new password may already be saved: try signing in with it before setting it again.'),
+        { slow: true })), 20000)),
     ]);
     if (saved.error) throw saved.error;
   } catch (err) {
     showAuthError('reset-error', err.message || 'Could not save the password.');
     btn.textContent = label; btn.disabled = false;
+    if (err.slow) {
+      update.then((late) => {
+        if (late?.error) return;
+        clearRecovery();
+        showScreen('signin');
+        showAuthError('signin-error', 'Password saved. Sign in with your new password.');
+      }).catch(() => {});
+    }
     return;
   }
 
@@ -3130,85 +3195,6 @@ document.querySelectorAll('.overlay').forEach(overlay => {
 });
 
 
-// ── Discover ──────────────────────────────────────────────────────────
-let discoverLoaded = false;
-async function loadDiscover() {
-  if (discoverLoaded) return;
-  const container = document.getElementById('discover-list');
-  container.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
-  try {
-    const { data: playlists, error } = await sbClient
-      .from('music_playlists')
-      .select('*')
-      .eq('is_public', true)
-      .order('created_at', { ascending: false })
-      .limit(50);
-
-    if (error) throw error;
-
-    // Load track counts
-    const ids = playlists.map(p => p.id);
-    const { data: tracks } = await sbClient
-      .from('playlist_tracks')
-      .select('playlist_id')
-      .in('playlist_id', ids);
-
-    const countMap = {};
-    (tracks || []).forEach(t => { countMap[t.playlist_id] = (countMap[t.playlist_id] || 0) + 1; });
-
-    // Load profiles separately
-    const userIds = [...new Set(playlists.map(p => p.user_id))];
-    const { data: profilesData } = await sbClient
-      .from('profiles')
-      .select('id, display_name, username')
-      .in('id', userIds);
-    const profileMap = {};
-    (profilesData || []).forEach(p => { profileMap[p.id] = p; });
-
-    if (!playlists.length) {
-      container.innerHTML = '<div class="empty-state"><div class="empty-state-icon"><svg class="g" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.9 6.4-6.4 2.9 2.9-6.4z"/></svg></div><div class="empty-state-title">No public playlists yet</div></div>';
-      return;
-    }
-
-    const base = SITE_URL;
-    container.innerHTML = playlists.map(p => {
-      const count = countMap[p.id] || 0;
-      const profile = profileMap[p.user_id] || {};
-      const author = profile.display_name || '';
-      const username = profile.username || '';
-      const authorHtml = author
-        ? `· by ${escHtml(author)}${username ? ` <a href="?u=${escHtml(username)}" style="color:#a78bfa;text-decoration:none">@${escHtml(username)}</a>` : ''}`
-        : '';
-      const trackMeta = (() => {
-        if (count) return count + ' track' + (count !== 1 ? 's' : '');
-        if (p.spotify_url || p.spotify_playlist_id) return SVG_ICONS.spotify;
-        if (p.apple_music_url) return SVG_ICONS.apple;
-        if (p.deezer_url) return SVG_ICONS.deezer;
-        if (p.soundcloud_url) return SVG_ICONS.soundcloud;
-        return '0 tracks';
-      })();
-      return `
-        <div class="card" style="cursor:pointer" data-slug="${escHtml(safeSlug(p.public_slug) || '')}">
-          <div class="card-header">
-            <div style="flex:1;min-width:0">
-              <div class="card-title">${escHtml(p.name)}</div>
-              <div class="card-meta" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px">
-                <span style="display:inline-flex;align-items:center">${trackMeta}</span>
-                ${authorHtml ? `<span style="color:var(--muted)">${authorHtml}</span>` : ''}
-              </div>
-            </div>
-            <button class="btn btn-secondary btn-sm" data-copy-slug="${escHtml(safeSlug(p.public_slug) || '')}">Copy Link</button>
-          </div>
-          ${p.description ? `<div style="font-size:12px;color:var(--muted);margin-top:4px">${escHtml(p.description)}</div>` : ''}
-          <div style="font-size:10px;color:var(--muted);opacity:0.6;text-align:right;margin-top:4px">${fmtDate(p.created_at)}</div>
-        </div>`;
-    }).join('');
-    discoverLoaded = true;
-  } catch (err) {
-    container.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><svg class="g" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>️</div><p>${escHtml(err.message)}</p></div>`;
-  }
-}
-
 // ── Account modal ─────────────────────────────────────────────────────
 
 const _guestLink = document.getElementById('link-browse-guest');
@@ -3223,7 +3209,7 @@ document.getElementById('btn-avatar').addEventListener('click', () => {
 // Bumped with sw.js. It was the literal '1.0.0' on every feedback report ever
 // sent, so no report has ever said which build produced it - which is exactly
 // the question you ask first when someone says a thing is broken.
-const APP_BUILD = 'v98';
+const APP_BUILD = 'v99';
 console.log(`[tunemail] build ${APP_BUILD}`);
 
 // The page and the worker are deployed together but delivered separately, and
@@ -3282,15 +3268,20 @@ function setFbType(type) {
   ['bug', 'idea', 'other'].forEach(t => {
     const btn = document.getElementById('fb-type-' + t);
     if (!btn) return;
-    btn.style.background     = t === type ? 'rgba(124,58,237,0.15)' : 'transparent';
-    btn.style.borderColor    = t === type ? '#7c3aed'               : 'rgba(255,255,255,0.15)';
-    btn.style.color          = t === type ? '#a78bfa'               : '#aaa';
+    btn.classList.toggle('on', t === type);
+    btn.setAttribute('aria-pressed', String(t === type));
   });
 }
 
+let feedbackChannel = null;
 function startFeedbackRealtime() {
   if (!currentUser || !sbClient) return;
-  sbClient.channel('feedback-replies-' + currentUser.id)
+  // The channel from an earlier sign-in is removed first: signOut does not, and
+  // channel() hands back the same subscribed channel, on which .on() throws -
+  // which cut onSignedIn short when the same person signed in again without a
+  // reload (finding 84).
+  if (feedbackChannel) { try { sbClient.removeChannel(feedbackChannel); } catch (e) {} }
+  feedbackChannel = sbClient.channel('feedback-replies-' + currentUser.id)
     .on('postgres_changes', {
       event: 'UPDATE',
       schema: 'public',
@@ -3327,7 +3318,9 @@ async function checkFeedbackBadge() {
 document.getElementById('fb-replies').addEventListener('click', e => {
   const btn = e.target.closest('[data-fb-del]');
   if (!btn) return;
-  showConfirm('Delete this message?', 'It disappears for you and for Daniel.',
+  // Said as it is: the row and the picture go, but the copy Telegram already
+  // delivered to Daniel stays in his chat (finding 79).
+  showConfirm('Delete this message?', 'It disappears here, and its screenshot is deleted. The copy already sent to Daniel stays in his chat.',
     () => deleteFeedback(btn.dataset.fbDel));
 });
 
@@ -3357,9 +3350,15 @@ async function deleteFeedback(id) {
       .delete().eq('id', id).eq('user_id', currentUser.id);
     if (rowErr) throw rowErr;
 
-    if (shot && !/^https?:\/\//i.test(shot)) {
-      const { error } = await sbClient.storage.from('feedback-screenshots').remove([shot]);
-      if (error) console.warn('screenshot remove:', error.message);
+    // Rows written before the bucket went private hold a full public URL; the
+    // path inside it is the same object, and it was being left behind.
+    const path = !shot ? null
+      : /^https?:\/\//i.test(shot)
+        ? decodeURIComponent((shot.match(/\/feedback-screenshots\/([^?#]+)/) || [])[1] || '') || null
+        : shot;
+    if (path) {
+      const { error } = await sbClient.storage.from('feedback-screenshots').remove([path]);
+      if (error) { console.warn('screenshot remove:', error.message); showToast('Message deleted, but its screenshot could not be: ' + error.message, 5000); }
     }
     loadFeedbackReplies();
   } catch (e) { showToast('Could not delete: ' + e.message); }
@@ -3452,7 +3451,9 @@ async function submitFeedback() {
       if (!res.ok || !d?.ok) throw new Error(d?.error || `status ${res.status}`);
       document.getElementById('fb-message').value = '';
       document.getElementById('fb-guest-email').value = '';
-      showToast('Thank you, it reached me');
+      // Saved but not yet in Telegram is still delivered: the worker's cron
+      // sends it within minutes (catchUpFeedback, finding 103).
+      showToast(d.notified === false ? 'Thank you. It is saved and reaches me in a few minutes' : 'Thank you, it reached me');
       closeFeedback();
     } catch (e) {
       showToast('Could not send: ' + e.message, 4000);
@@ -3462,12 +3463,13 @@ async function submitFeedback() {
   }
   try {
     const displayName = currentUser.user_metadata?.display_name || currentUser.email?.split('@')[0] || '';
-    let shotUrl = null;
+    let shotUrl = null, shotFailed = false;
     if (_fbShot) {
       // A failed upload must not swallow the message itself - the words are the
-      // part that matters.
+      // part that matters. Said in the final message: a toast here was
+      // replaced by "Got it" a moment later and never read (finding 77).
       try { shotUrl = await uploadFbShot(_fbShot); }
-      catch (e) { showToast('Screenshot could not be attached, sending the text'); }
+      catch (e) { shotFailed = true; }
     }
     const { data, error } = await sbClient.from('feedback').insert({
       user_id:     currentUser.id,
@@ -3500,9 +3502,11 @@ async function submitFeedback() {
         })
       }).catch(() => {});
     }
+    // If the notify call above never lands, the worker's cron sends the saved
+    // row within minutes (catchUpFeedback), so "Got it" holds either way.
     document.getElementById('fb-message').value = '';
     clearFbShot();
-    showToast('Got it! I read everything personally');
+    showToast(shotFailed ? 'Got it, but without the screenshot: it could not be attached' : 'Got it! I read everything personally', shotFailed ? 5000 : undefined);
     closeFeedback();
   } catch (e) {
     showToast('Could not send: ' + e.message);
@@ -3560,19 +3564,33 @@ async function loadFeedbackReplies() {
 
 // ── Confirm modal ─────────────────────────────────────────────────────
 document.getElementById('btn-confirm-action').addEventListener('click', () => {
+  confirmAccepted = true;
   closeModal('overlay-confirm');
+  confirmAccepted = false;
   if (confirmCallback) { confirmCallback(); confirmCallback = null; }
 });
-function showConfirm(title, text, cb) {
+// The sheet the question came from comes back when it is answered: openModal
+// closes every other sheet, so Remove Track, and even Cancel, used to drop the
+// person out of their playlist onto the list, and a feedback draft was lost
+// (findings 28, 78). returnAfter: false for an answer that removes the sheet's
+// own subject, such as deleting the playlist being edited.
+let confirmReturnTo = null, confirmReturnOnOk = true, confirmAccepted = false;
+function showConfirm(title, text, cb, opts = {}) {
   document.getElementById('confirm-title').textContent = title;
   document.getElementById('confirm-text').textContent = text;
   confirmCallback = cb;
+  confirmReturnTo = [...document.querySelectorAll('.overlay.open')].map(o => o.id)
+    .find(id => id !== 'overlay-confirm') || null;
+  confirmReturnOnOk = opts.returnAfter !== false;
   openModal('overlay-confirm');
 }
 
 // ── New playlist button ───────────────────────────────────────────────
 document.getElementById('btn-new-playlist').addEventListener('click', () => {
   if (!requireAccount('create a playlist')) return;
+  // Opened from Playlists, so not for Search: the flag from a + New on Search
+  // that was closed unsaved made this one select itself there (findings 45, 33).
+  searchTabNewPlaylist = false;
   document.getElementById('modal-playlist-title').textContent = 'New Playlist';
   document.getElementById('edit-danger').style.display = 'none';
   document.getElementById('edit-tracks-row').style.display = 'none';
@@ -3593,7 +3611,7 @@ const enc = s => encodeURIComponent(String(s).trim());
 // SVG icons from Simple Icons (simpleicons.org)
 const SVG_ICONS = {
   spotify: `<svg width="13" height="13" viewBox="0 0 168 168" style="display:inline-block;vertical-align:middle;flex-shrink:0"><circle cx="84" cy="84" r="84" fill="#1DB954"/><path d="M120.7 116.4c-1.6 2.7-5.1 3.5-7.7 1.9-21.2-13-47.9-15.9-79.3-8.7-3 .7-6.1-1.2-6.8-4.2-.7-3 1.2-6.1 4.2-6.8 34.4-7.9 64-4.5 87.8 10.1 2.7 1.6 3.5 5.1 1.9 7.7zm10.2-22.8c-2 3.4-6.4 4.5-9.8 2.5-24.3-14.9-61.3-19.3-90-10.5-3.7 1.1-7.6-1-8.7-4.7-1.1-3.7 1-7.6 4.7-8.7 32.8-10 73.5-5.1 101.3 12 3.4 2 4.5 6.4 2.5 9.8zm.9-23.8c-29.1-17.3-77.2-18.9-105-10.5-4.5 1.4-9.2-1.2-10.5-5.6-1.4-4.5 1.2-9.2 5.6-10.5 31.9-9.7 84.9-7.8 118.4 12.1 4 2.4 5.4 7.6 3 11.6-2.4 4.1-7.6 5.4-11.6 3z" fill="white"/></svg>`,
-  apple: `<svg width="13" height="13" viewBox="0 0 16 16" style="display:inline-block;vertical-align:middle;flex-shrink:0"><defs><linearGradient id="apm" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f984a0"/><stop offset="100%" stop-color="#d3001a"/></linearGradient></defs><rect width="16" height="16" rx="3.5" fill="url(#apm)"/><path fill-rule="evenodd" d="M10.9 2.5 6.13 3.46a.5.5 0 0 0-.46.49v5.95c0 .14-.01.27-.1.39-.1.11-.22.15-.35.18l-.31.06c-.5.1-.91.56-.91 1.1 0 .6.5 1.1 1.1 1.1.17 0 .34-.04.5-.12.43-.2.72-.64.72-1.13V5.2l3.83-.77v3.96c0 .14-.01.28-.1.39-.1.12-.22.15-.35.18l-.31.06c-.5.1-.91.56-.91 1.1 0 .6.5 1.1 1.1 1.1.17 0 .34-.04.5-.12.43-.2.72-.64.72-1.13V3.0a.5.5 0 0 0-.6-.49z" fill="white"/></svg>`,
+  apple: `<svg width="13" height="13" viewBox="0 0 16 16" style="display:inline-block;vertical-align:middle;flex-shrink:0"><rect width="16" height="16" rx="3.5" fill="#fa2d48"/><path fill-rule="evenodd" d="M10.9 2.5 6.13 3.46a.5.5 0 0 0-.46.49v5.95c0 .14-.01.27-.1.39-.1.11-.22.15-.35.18l-.31.06c-.5.1-.91.56-.91 1.1 0 .6.5 1.1 1.1 1.1.17 0 .34-.04.5-.12.43-.2.72-.64.72-1.13V5.2l3.83-.77v3.96c0 .14-.01.28-.1.39-.1.12-.22.15-.35.18l-.31.06c-.5.1-.91.56-.91 1.1 0 .6.5 1.1 1.1 1.1.17 0 .34-.04.5-.12.43-.2.72-.64.72-1.13V3.0a.5.5 0 0 0-.6-.49z" fill="white"/></svg>`,
   youtube: `<svg width="13" height="13" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle;flex-shrink:0"><rect width="24" height="24" rx="5" fill="#FF0000"/><path d="M21.6 7.2s-.2-1.4-.8-2c-.8-.8-1.7-.8-2.1-.9C16.2 4 12 4 12 4s-4.2 0-6.7.3c-.4.1-1.3.1-2.1.9-.6.6-.8 2-.8 2S2 8.8 2 10.4v1.5c0 1.6.2 3.2.2 3.2s.2 1.4.8 2c.8.8 1.8.8 2.3.8C7 18 12 18 12 18s4.2 0 6.7-.3c.4-.1 1.3-.1 2.1-.9.6-.6.8-2 .8-2s.2-1.6.2-3.2v-1.5c0-1.6-.2-3.2-.2-3.2zm-12.4 6.5V8.3l5.7 2.7-5.7 2.7z" fill="white"/></svg>`,
   bandcamp: `<svg width="13" height="13" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle;flex-shrink:0"><rect width="24" height="24" rx="4" fill="#1DA0C3"/><path d="M0 18.75l7.437-13.5H24l-7.438 13.5z" fill="white"/></svg>`,
   tidal: `<svg width="13" height="13" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle;flex-shrink:0"><rect width="24" height="24" rx="4" fill="#000"/><path d="M12 3l3 3-3 3-3-3zm-6 6l3 3-3 3-3-3zm12 0l3 3-3 3-3-3zm-6 6l3 3-3 3-3-3z" fill="white"/></svg>`,
@@ -3680,40 +3698,47 @@ async function trackLinksCacheGet(artist, trackName) {
   } catch (_) { return null; }
 }
 
+// The row is read by every user and every public page, so it is written only
+// through track_links_put (migrations/014), which checks what this file used
+// to check alone: a link only on a known platform and in its track shape, a
+// sleeve only from the platforms' image hosts, a preview only from Apple, one
+// recording per row (links arriving with another ISRC are refused), and a
+// platform already filled is never overwritten. The review of 8 Nov found that
+// any account could write any URL into any row with the public key, so a check
+// that lives in the browser was a check the attacker skips.
+//
+// The merge happens there too, under a row lock: reading here and writing back
+// lost links whenever the read failed (finding 18). Answers
+// { ok, refused: [platforms] }, so a person's correction to a filled platform
+// can go to the review queue instead.
+// A Bandcamp hit found by name is right for this person to try, not proof for
+// everybody: a subdomain with the artist's name belongs to whoever registered
+// it first (finding 94). It stays out of the shared cache unless a reviewer
+// approves it.
+const forEveryone = (links) => {
+  const { bandcamp, ...rest } = links || {};
+  return rest;
+};
+
 async function trackLinksCacheSet(artist, trackName, fields) {
+  if (!currentUser || !artist || !trackName) return null;
+  const direct = fields.direct_urls && typeof fields.direct_urls === 'object'
+    && Object.keys(fields.direct_urls).length ? fields.direct_urls : null;
   try {
-    const payload = {
-      artist:     normKey(artist),
-      track_name: normKey(trackName),
-      updated_at: new Date().toISOString(),
-      ...fields
-    };
-
-    // direct_urls is a whole object in one column, and an upsert REPLACES it.
-    // This row is shared by every user of the app, so saving one Spotify link
-    // used to delete the Apple and Deezer links that were already there - for
-    // everybody, not just the person saving. Merging makes the write additive,
-    // which is what "this is what we know about this recording" should mean.
-    //
-    // Newest wins per platform: a person correcting a wrong link must be able
-    // to overwrite it, or the cache would harden around its first mistake.
-    if (payload.direct_urls && typeof payload.direct_urls === 'object') {
-      const existing = await trackLinksCacheGet(artist, trackName);
-      if (existing && existing.direct_urls && typeof existing.direct_urls === 'object') {
-        payload.direct_urls = { ...existing.direct_urls, ...payload.direct_urls };
-      }
-    }
-
-    await sbClient.from('track_links').upsert(payload, { onConflict: 'artist,track_name' });
-  } catch (e) { console.warn('track_links upsert:', e.message); }
+    const { data, error } = await sbClient.rpc('track_links_put', {
+      p_artist:  artist,
+      p_track:   trackName,
+      p_isrc:    fields.isrc || null,
+      p_direct:  direct,
+      p_artwork: fields.artwork_url || null,
+      p_preview: fields.preview_url || null,
+      p_missed:  !!fields.enrich_missed_at,
+    });
+    if (error) { console.warn('track_links_put:', error.message); return null; }
+    return data;
+  } catch (e) { console.warn('track_links_put:', e.message); return null; }
 }
 
-async function fetchOdesliLinks(spotifyUri) {
-  // Odesli is gone: api.song.link now answers 401 PUBLIC_API_ACCESS_DEPRECATED,
-  // and they no longer hand out keys. Kept as a no-op so callers stay unchanged;
-  // exact links come from resolveByIsrc below instead.
-  return null;
-}
 
 // Deezer's public API needs no key and resolves an ISRC to the exact recording,
 // with a preview URL attached. Verified live. This is the only free, keyless
@@ -3736,29 +3761,51 @@ const LETTER_MAP = { 'ı':'i', 'İ':'i', 'ø':'o', 'Ø':'o', 'đ':'d', 'Đ':'d',
                      'ł':'l', 'Ł':'l', 'ß':'ss', 'æ':'ae', 'Æ':'ae',
                      'œ':'oe', 'Œ':'oe', 'ð':'d', 'þ':'th' };
 
+// Letters of every script survive, not only a-z: the old [^a-z0-9] turned
+// Cyrillic, Japanese, Hebrew, Arabic, Georgian and Greek into an empty string,
+// and an empty artist "contained" every artist - so 米津玄師 / Lemon picked
+// U2's Lemon by itself (finding 38).
 function normLoose(v) {
   return String(v || '')
     .replace(/[ıİøØđĐłŁßæÆœŒðþ]/g, ch => LETTER_MAP[ch] || ch)
     .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
-const VARIANT_RE = /\((?:[^)]*\b(?:live|instrumental|acoustic|karaoke|cover|remix|version|remaster(?:ed)?|edit|demo|mix)\b[^)]*)\)/i;
+// A variant is a different recording: in brackets, or after " - " the way
+// Spotify and Apple write "Creep - Live at ...".
+const VARIANT_WORDS = '(?:live|instrumental|acoustic|karaoke|cover|remix|version|remaster(?:ed)?|edit|demo|mix|alternate|take|outtake|unplugged|rehearsal)';
+const VARIANT_RE = new RegExp(`\\([^)]*\\b${VARIANT_WORDS}\\b[^)]*\\)|\\[[^\\]]*\\b${VARIANT_WORDS}\\b[^\\]]*\\]|\\s-\\s.*\\b${VARIANT_WORDS}\\b`, 'i');
+
+// Somebody else's recording of the song, filed under a name that contains the
+// artist's: "Radiohead Tribute Band" contains "radiohead" (finding 12).
+const NOT_THE_ARTIST = /\b(tribute|karaoke|covers?|made famous|in the style|originally performed|performed by|sound ?alike|backing track|re-?recorded)\b/i;
+
+// Dave Brubeck must match The Dave Brubeck Quartet, so containment rather than
+// equality - but by whole words, and never a tribute act.
+function artistMatches(candidate, wanted) {
+  const ca = normLoose(candidate), a = normLoose(wanted);
+  if (!ca || !a) return false;
+  if (ca === a) return true;
+  if (NOT_THE_ARTIST.test(candidate || '')) return false;
+  return ` ${ca} `.includes(` ${a} `) || ` ${a} `.includes(` ${ca} `);
+}
 
 function scoreCandidate(cand, artist, track) {
   const a = normLoose(artist), t = normLoose(track);
-  const ca = normLoose(cand.artistName), ct = normLoose(cand.trackName);
-  if (!ca || !ct) return -1;
-  // Dave Brubeck must match The Dave Brubeck Quartet, so containment, not equality.
-  const artistOk = ca === a || ca.includes(a) || a.includes(ca);
-  if (!artistOk) return -1;
+  const ct = normLoose(cand.trackName);
+  if (!a || !t || !ct) return -1;
+  if (!artistMatches(cand.artistName, artist)) return -1;
+  // A variant is wanted only when the query asked for one, and then only a
+  // variant will do. It used to cost six points and still win when the
+  // original was missing: "Creep (Acoustic)" scored 1 and became the exact
+  // Apple link for Creep.
+  if (VARIANT_RE.test(cand.trackName || '') !== VARIANT_RE.test(track || '')) return -1;
   let score = 0;
   if (ct === t) score += 10;
-  else if (ct.includes(t) || t.includes(ct)) score += 5;
+  else if (` ${ct} `.includes(` ${t} `) || ` ${t} `.includes(` ${ct} `)) score += 5;
   else return -1;
-  // A variant suffix is only wanted when the query asked for one.
-  if (VARIANT_RE.test(cand.trackName || '') && !VARIANT_RE.test(track || '')) score -= 6;
-  if (ca === a) score += 2;
+  if (normLoose(cand.artistName) === a) score += 2;
   return score;
 }
 
@@ -3822,6 +3869,10 @@ async function lookupItunes(artist, track) {
   }
   if (!hit) return null;
   const { best, bestScore } = hit;
+  // A loose match is a search result, not the recording: its sleeve and its
+  // Apple link went out as exact before (finding 12). With nobody to confirm
+  // it, the artist has to be the same name, not one containing it.
+  if (bestScore < 12) return null;
   return {
     artwork: bigArt(best.artworkUrl100),
     preview: best.previewUrl || null,
@@ -3875,22 +3926,30 @@ async function resolveAppleByIsrc(isrc) {
 // rejected all 5 and kept 33 of 35.
 const isrcLookupCache = new Map();
 
+//
+// No duration, no guess. Without one the worker took the first name match:
+// Keith Jarrett's Autumn Leaves became a 17-minute medley, and the text import
+// and warmAllArtwork asked that way for every track (findings 11, 89). The
+// session cache is keyed by the duration too, so a guess made without one can
+// never be handed to a track that has one.
 async function discoverIsrc(artist, title, durationMs) {
-  const cacheKey = `${artist}|${title}`;
+  if (!durationMs) return null;
+  const cacheKey = `${artist}|${title}|${Math.round(durationMs / 1000)}`;
   if (isrcLookupCache.has(cacheKey)) return isrcLookupCache.get(cacheKey);
   try {
-    const q = new URLSearchParams({ artist, title, ms: String(durationMs || 0) });
+    const q = new URLSearchParams({ artist, title, ms: String(durationMs) });
     const r = await fetch(`${MUSIC_NIGHT_WORKER}/isrc-find?${q}`);
     const j = await r.json().catch(() => null);
     // A throttle is not a miss. Remembering it as one would mean the track is
-    // never asked about again in this session for a reason that was temporary.
-    if (!r.ok || j?.error) { console.warn('isrc-find:', j?.error || r.status); return null; }
+    // never asked about again for a reason that was temporary, and callers
+    // wrote it to the shared cache as "not findable" for a month (finding 17).
+    if (!r.ok || j?.error) { console.warn('isrc-find:', j?.error || r.status); return LOOKUP_FAILED; }
     const found = j?.found ? j.isrc : null;
     isrcLookupCache.set(cacheKey, found);
     return found;
   } catch (e) {
     console.warn('isrc-find:', e.message);
-    return null;
+    return LOOKUP_FAILED;
   }
 }
 
@@ -3902,17 +3961,21 @@ async function enrichTrack(t) {
   // Links that belong to no single answer above - Spotify and Tidal come from
   // their own lookups and have to survive whichever branch wins.
   const extra = {};
+  // The code this lookup works from. A guessed one is used for this render only
+  // and marked as a guess, so nothing derived from it reaches the shared cache
+  // (finding 37); writing it to the owner's row is backfillIsrcs' job.
+  let isrc = t.isrc || null;
+  let guessed = false;
   try {
-    if (!t.isrc) {
-      // Used for this render only. Writing it back is backfillIsrcs' job, which
-      // runs whether or not enrichment had anything to do.
+    if (!isrc) {
       const found = await discoverIsrc(t.artist, t.track_name, t.duration_ms);
-      if (found) t.isrc = found;
+      if (lookupFailed(found)) failed = true;
+      else if (found) { isrc = found; guessed = true; }
     }
-    if (t.isrc) {
+    if (isrc) {
       // Apple first: exact, and it carries artwork, preview and a real track URL
       // in one answer.
-      const ap = await resolveAppleByIsrc(t.isrc);
+      const ap = await resolveAppleByIsrc(isrc);
       if (lookupFailed(ap)) failed = true;
       else if (ap) out = {
         artwork: ap.artwork, preview: ap.preview,
@@ -3921,13 +3984,13 @@ async function enrichTrack(t) {
       // Spotify and Tidal alongside the others, not in series after them: four
       // independent lookups that do not depend on each other's answers.
       const [sp, td] = await Promise.all([
-        resolveProviderByIsrc('spotify', t.isrc),
-        resolveProviderByIsrc('tidal', t.isrc),
+        resolveProviderByIsrc('spotify', isrc),
+        resolveProviderByIsrc('tidal', isrc),
       ]);
       if (!lookupFailed(sp) && sp) extra.spotify = sp;
       if (!lookupFailed(td) && td) extra.tidal = td;
 
-      const d = await resolveByIsrc(t.isrc);
+      const d = await resolveByIsrc(isrc);
       if (lookupFailed(d)) failed = true;
       else if (d) out = {
         artwork: out?.artwork || d.artwork,
@@ -3940,7 +4003,7 @@ async function enrichTrack(t) {
     // Bandcamp needs no ISRC but costs a request per track, and a 41-track
     // playlist already spends most of the per-minute lookup budget. So it is
     // asked only for someone who actually opens Bandcamp; what they find
-    // reaches everyone else through the shared link cache.
+    // stays with them: a name match is not proof for everybody (finding 94).
     if (recentServices().includes('bandcamp')) {
       const bc = await resolveBandcamp(t.artist, t.track_name);
       if (!lookupFailed(bc) && bc) extra.bandcamp = bc;
@@ -3948,12 +4011,15 @@ async function enrichTrack(t) {
     if (!out || !out.artwork || !out.preview) {
       const it = await lookupItunes(t.artist, t.track_name);
       if (lookupFailed(it)) failed = true;
+      // The Apple link found by ISRC stays: a name search must not replace the
+      // exact recording with whichever one the search ranks first (finding 15).
+      // With a code, the search may only lend a sleeve or a preview.
       else if (it) out = {
         artwork: out?.artwork || it.artwork,
         preview: out?.preview || it.preview,
         deezerUrl: out?.deezerUrl || null,
-        appleUrl: it.appleUrl,
-        exact: out?.exact || it.exact,
+        appleUrl: out?.appleUrl || (isrc ? null : it.appleUrl),
+        exact: true,
       };
     }
   } catch (e) { console.warn('enrich:', e.message); failed = true; }
@@ -3963,6 +4029,7 @@ async function enrichTrack(t) {
   // came back is worth keeping.
   if (failed && !out) return LOOKUP_FAILED;
   if (Object.keys(extra).length) out = { ...(out || {}), direct: { ...(out?.direct || {}), ...extra } };
+  if (out && guessed) out = { ...out, isrcGuessed: true };
   enrichCache.set(key, out);
   return out;
 }
@@ -4062,18 +4129,23 @@ async function resolveByIsrc(isrc) {
 //   Deezer  - identically: deezerUrl resolved, then discarded.
 //
 // So the app held the answer and rendered the guess. This merges what is stored
-// with what was just resolved, newest winning, and the callers pass it on.
+// with what was just resolved, and the callers pass it on.
+//
+// The track's own links win: they are the recording its owner chose, or the one
+// they corrected by hand. Newest-wins let a row of the shared cache, keyed only
+// by name, put another Night and Day behind every button, and undid an owner's
+// own fix on the next open (findings 10, 19).
 function mergeExactLinks(track, enriched) {
-  const out = { ...(track?.direct_urls || {}) };
+  const own = { ...(track?.direct_urls || {}) };
   const uri = String(track?.spotify_uri || '');
-  if (!out.spotify && uri.startsWith('spotify:track:')) {
+  if (!own.spotify && uri.startsWith('spotify:track:')) {
     const id = uri.slice('spotify:track:'.length);
-    if (/^[A-Za-z0-9]{22}$/.test(id)) out.spotify = `https://open.spotify.com/track/${id}`;
+    if (/^[A-Za-z0-9]{22}$/.test(id)) own.spotify = `https://open.spotify.com/track/${id}`;
   }
-  if (enriched?.appleUrl) out.appleMusic = enriched.appleUrl;
-  if (enriched?.deezerUrl) out.deezer = enriched.deezerUrl;
-  if (enriched?.direct) Object.assign(out, enriched.direct);
-  return out;
+  const found = { ...(enriched?.direct || {}) };
+  if (enriched?.appleUrl) found.appleMusic = enriched.appleUrl;
+  if (enriched?.deezerUrl) found.deezer = enriched.deezerUrl;
+  return { ...found, ...own };
 }
 
 // Which four to show, when we can show only four.
@@ -4123,17 +4195,35 @@ function isExactHref(href) {
          !href.includes('term=') && !href.includes('text=') && !href.includes('query=');
 }
 
+// A stored link counts for a platform only if it is on that platform's own
+// domain: the domain of its search page (open.spotify.com gives spotify.com,
+// artist.bandcamp.com passes as bandcamp.com). A button without a search mark
+// used to open whatever URL a row held, a phishing page included (finding 14).
+const PLATFORM_DOMAIN = new Map(STREAMING_PLATFORMS.map(p => {
+  try { return [p.id, new URL(p.url('a', 'b')).hostname.split('.').slice(-2).join('.')]; }
+  catch { return [p.id, null]; }
+}));
+function belongsTo(p, href) {
+  const d = PLATFORM_DOMAIN.get(p.id);
+  if (!d || typeof href !== 'string') return false;
+  try {
+    const u = new URL(href);
+    return u.protocol === 'https:' && (u.hostname === d || u.hostname.endsWith('.' + d));
+  } catch { return false; }
+}
+
 // The known link for one platform, or null when all we could do is search.
 function platformHrefFor(p, odesliLinks, directUrls) {
+  const pick = (v) => (belongsTo(p, v) ? v : null);
   if (directUrls) {
     const k = ODESLI_PLATFORM_MAP_REVERSE[p.id];
-    if (k && directUrls[k]) return directUrls[k];
-    if (directUrls[p.id]) return directUrls[p.id];
+    if (k && pick(directUrls[k])) return directUrls[k];
+    if (pick(directUrls[p.id])) return directUrls[p.id];
   }
   if (odesliLinks) {
-    if (odesliLinks[p.id]) return odesliLinks[p.id];
+    if (pick(odesliLinks[p.id])) return odesliLinks[p.id];
     for (const [oKey, mKey] of Object.entries(ODESLI_PLATFORM_MAP || {})) {
-      if (mKey === p.id && odesliLinks[oKey]) return odesliLinks[oKey];
+      if (mKey === p.id && pick(odesliLinks[oKey])) return odesliLinks[oKey];
     }
   }
   return null;
@@ -4146,24 +4236,10 @@ function buildPlatformLinksHtml(artist, trackName, odesliLinks, showAll = false,
   const ordered = orderPlatforms(STREAMING_PLATFORMS, hrefFor);
   const list = showAll ? ordered : ordered.slice(0, TOP_PLATFORMS);
   return list.map(p => {
-    let href = null;
-    // 1. Direct URLs from saved odesli data (most accurate)
-    if (directUrls) {
-      // odesli uses platform keys like 'spotify', 'appleMusic', 'youtubeMusic', etc.
-      const odesliKey = ODESLI_PLATFORM_MAP_REVERSE[p.id];
-      if (odesliKey && directUrls[odesliKey]) href = directUrls[odesliKey];
-      if (!href && directUrls[p.id]) href = directUrls[p.id];
-    }
-    // 2. Odesli cache from spotify_uri
-    if (!href && odesliLinks) {
-      if (odesliLinks[p.id]) href = odesliLinks[p.id];
-      for (const [oKey, mKey] of Object.entries(ODESLI_PLATFORM_MAP)) {
-        if (mKey === p.id && odesliLinks[oKey]) { href = odesliLinks[oKey]; break; }
-      }
-    }
-    // 3. Fallback to search
-    if (!href) href = p.url(artist, trackName);
-    const isExact = !!href && !href.includes('/search') && !href.includes('q=') && !href.includes('text=') && !href.includes('query=');
+    // A known link on the platform's own domain, else its search.
+    const known = hrefFor(p);
+    const href = known || p.url(artist, trackName);
+    const isExact = !!known && isExactHref(known);
     // href can come from the user's own direct-link fields or straight from
     // Odesli and AudD, so it is filtered to a real http(s) URL: a javascript:
     // value here would run on click, and a quote would open an attribute.
@@ -4231,7 +4307,12 @@ async function shareSingleTrack(btnId, artist, track, genre, extra = {}) {
       direct_urls: extra.direct_urls && Object.keys(extra.direct_urls).length ? extra.direct_urls : null,
       ...(extra.meta || {}),
     });
-    if (trErr) throw trErr;
+    if (trErr) {
+      // The playlist exists only to carry this track. Left behind, every retry
+      // after a blink of the network added another empty public one (finding 31).
+      await sbClient.from('music_playlists').delete().eq('id', pl.id);
+      throw trErr;
+    }
 
     await copyToClipboard(shareUrl(slug), 'Track link copied');
     await loadPlaylists();
@@ -4264,6 +4345,11 @@ document.getElementById('btn-add-track').addEventListener('click', async () => {
 
   if (!artist || !track) { showToast('Enter artist and track name'); return; }
   if (!playlistId) { showToast('Select a playlist first'); return; }
+  // The recording is read now, before anything waits: a paste or a keystroke
+  // during the position query used to swap it under the save (finding 27).
+  const isrc = pendingIsrc || null;
+  const links = pendingDirectUrls && Object.keys(pendingDirectUrls).length ? { ...pendingDirectUrls } : null;
+  const meta = matchMeta(match);
 
   setLoading('btn-add-track', true);
   try {
@@ -4285,13 +4371,16 @@ document.getElementById('btn-add-track').addEventListener('click', async () => {
       track_name: track,
       genre: genre || null,
       position: nextPos,
-      isrc: pendingIsrc || null,
-      direct_urls: pendingDirectUrls && Object.keys(pendingDirectUrls).length ? pendingDirectUrls : null,
-      ...matchMeta(match),
+      isrc,
+      direct_urls: links,
+      ...meta,
     });
+    // Cleared only once it is saved. Cleared first, a failed insert left the
+    // same exact links on screen while the next tap saved the song as text
+    // (finding 24).
+    if (error) throw error;
     pendingDirectUrls = null;
     pendingIsrc = null;
-    if (error) throw error;
 
     showToast('Added to playlist');
     document.getElementById('search-artist').value = '';
@@ -4308,31 +4397,6 @@ document.getElementById('btn-add-track').addEventListener('click', async () => {
   }
   setLoading('btn-add-track', false);
 });
-
-// ── Tracks: reorder ───────────────────────────────────────────────────
-async function moveTrack(trackId, playlistId, direction) {
-  try {
-    const { data: tracks } = await sbClient
-      .from('playlist_tracks')
-      .select('id, position')
-      .eq('playlist_id', playlistId)
-      .order('position', { ascending: true });
-
-    const idx = tracks.findIndex(t => t.id === trackId);
-    const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
-    if (swapIdx < 0 || swapIdx >= tracks.length) return;
-
-    const posA = tracks[idx].position;
-    const posB = tracks[swapIdx].position;
-
-    await sbClient.from('playlist_tracks').update({ position: posB }).eq('id', tracks[idx].id);
-    await sbClient.from('playlist_tracks').update({ position: posA }).eq('id', tracks[swapIdx].id);
-
-    loadPlaylistTracks(playlistId);
-  } catch (err) {
-    showToast('Error: ' + err.message);
-  }
-}
 
 // ── Copy link ─────────────────────────────────────────────────────────
 document.getElementById('btn-copy-link').addEventListener('click', () => {
@@ -4351,11 +4415,20 @@ let playlistTrackIndex = new Map();   // playlist id -> lowercased track text
 async function buildPlaylistTrackIndex() {
   if (!currentUser || !playlists.length) return;
   try {
-    const { data } = await sbClient.from('playlist_tracks')
-      .select('playlist_id,artist,track_name')
-      .in('playlist_id', playlists.map(p => p.id));
+    // A page at a time: the server answers 1000 rows at most and says nothing
+    // about the rest, so a big library filtered on a fraction (finding 35).
+    const data = [];
+    for (let from = 0; ; from += 1000) {
+      const { data: page, error } = await sbClient.from('playlist_tracks')
+        .select('playlist_id,artist,track_name')
+        .in('playlist_id', playlists.map(p => p.id))
+        .order('id').range(from, from + 999);
+      if (error) throw error;
+      data.push(...(page || []));
+      if (!page || page.length < 1000) break;
+    }
     const map = new Map();
-    (data || []).forEach(t => {
+    data.forEach(t => {
       const prev = map.get(t.playlist_id) || '';
       map.set(t.playlist_id, `${prev} ${t.artist} ${t.track_name}`.toLowerCase());
     });
@@ -4381,6 +4454,7 @@ function renderPlaylists() {
         <div class="empty-state-title">Nothing matches</div>
         <p>No playlist name, description or track contains "${escHtml(playlistFilter)}".</p>
       </div>`;
+    updatePlaylistSelect();   // the early returns left a deleted playlist selectable (finding 32)
     return;
   }
   if (!playlists.length) {
@@ -4390,6 +4464,7 @@ function renderPlaylists() {
         <div class="empty-state-title">No Playlists Yet</div>
         <p>Create your first playlist and start adding tracks.</p>
       </div>`;
+    updatePlaylistSelect();
     return;
   }
   container.innerHTML = visible.map(p => `
@@ -4447,9 +4522,11 @@ function initPlaylistSortable() {
       }));
       playlists = updates.map(u => ({ ...playlists.find(p => p.id === u.id), position: u.position }));
       try {
-        await Promise.all(updates.map(u =>
+        const results = await Promise.all(updates.map(u =>
           sbClient.from('music_playlists').update({ position: u.position }).eq('id', u.id)
         ));
+        const failed = results.find(r => r.error);
+        if (failed) throw failed.error;
       } catch (err) {
         showToast('Error saving order');
         loadPlaylists();
@@ -4472,7 +4549,11 @@ const PILL_LABELS = {
 function applyPlaylistSort() {
   const container = document.getElementById('playlists-list');
   if (!container) return;
-  const isDrag = currentSort === 'position';
+  // Dragging needs the whole list on screen. With a filter on, onEnd rebuilt
+  // the list from the visible cards only: the hidden playlists vanished, and
+  // their positions were reused (finding 26).
+  const filtered = !!playlistFilter || visFilter !== 'all';
+  const isDrag = currentSort === 'position' && !filtered;
 
   // Update pill labels & active states
   document.querySelectorAll('.sort-pill').forEach(btn => {
@@ -4495,7 +4576,7 @@ function applyPlaylistSort() {
   });
 
   // Sort DOM order (skip for 'position' — drag handles that)
-  if (!isDrag) {
+  if (currentSort !== 'position') {
     const items = Array.from(container.querySelectorAll('[data-playlist-id]'));
     items.sort((elA, elB) => {
       const a = playlists.find(p => p.id === elA.dataset.playlistId);
@@ -4525,7 +4606,13 @@ document.querySelectorAll('.sort-pill').forEach(btn => {
     if (s === 'visibility') {
       visFilter = visFilter === 'all' ? 'public' : visFilter === 'public' ? 'private' : 'all';
     } else if (s === 'position') {
+      // Back to the saved order, redrawn from it: the cards were still in the
+      // A-Z order on screen, and the next drag wrote that order as Custom
+      // (finding 25).
       currentSort = 'position'; sortDir = 1;
+      playlists.sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+      renderPlaylists();
+      return;
     } else if (currentSort === s) {
       sortDir *= -1;          // same pill clicked → reverse
     } else {
@@ -4663,6 +4750,7 @@ document.getElementById('btn-save-playlist').addEventListener('click', async () 
 
 // ── Playlists: open edit modal ────────────────────────────────────────
 function openEditPlaylist(id) {
+  searchTabNewPlaylist = false;
   const p = playlists.find(x => x.id === id);
   if (!p) return;
   currentPlaylist = p;
@@ -4706,8 +4794,12 @@ for (const id of EDIT_FIELDS) {
 document.getElementById('btn-edit-open-list').addEventListener('click', () => {
   if (!currentPlaylist) return;
   if (editFormDirty()) {
+    // A disabled Save (one already in flight) takes no click, and the flag
+    // then stayed set for the next, unrelated save (finding 34).
+    const save = document.getElementById('btn-save-playlist');
+    if (save.disabled) return;
     openListAfterSave = true;
-    document.getElementById('btn-save-playlist').click();
+    save.click();
     return;
   }
   const id = currentPlaylist.id;
@@ -4731,7 +4823,8 @@ function deletePlaylist(id) {
       } catch (err) {
         showToast('Error: ' + err.message);
       }
-    }
+    },
+    { returnAfter: false }
   );
 }
 
@@ -4833,7 +4926,11 @@ function copyPublicLink(slug) {
 }
 
 // ── Tracks: load for detail modal (stub, full logic in step 6) ────────
+// The newest request wins: a late answer for playlist A used to draw A's
+// tracks in the sheet that by then showed B (finding 29).
+let tracksSeq = 0;
 async function loadPlaylistTracks(playlistId) {
+  const seq = ++tracksSeq;
   try {
     const { data, error } = await sbClient
       .from('playlist_tracks')
@@ -4841,6 +4938,7 @@ async function loadPlaylistTracks(playlistId) {
       .eq('playlist_id', playlistId)
       .order('position', { ascending: true });
     if (error) throw error;
+    if (seq !== tracksSeq || (currentPlaylist && currentPlaylist.id !== playlistId)) return;
     renderTrackList(data || [], playlistId);
   } catch (err) {
     showToast('Failed to load tracks');
@@ -4879,7 +4977,7 @@ function renderTrackList(tracks, playlistId) {
     // Check if any manual direct links saved
     const hasDirectLinks = du.spotify || du.appleMusic || du.youtubeMusic || du.bandcamp || du.tidal || du.deezer;
     return `
-    <div class="track-item" data-track-id="${t.id}" data-spotify-uri="${escHtml(t.spotify_uri || '')}">
+    <div class="track-item" data-track-id="${t.id}" data-spotify-uri="${escHtml(t.spotify_uri || '')}" data-isrc="${escHtml(t.isrc || '')}">
       <div class="track-header">
         <span class="drag-handle" title="Drag to reorder" aria-label="Drag to reorder this track">⠿</span>
         <div class="track-art">
@@ -4897,11 +4995,12 @@ function renderTrackList(tracks, playlistId) {
         <div class="track-actions" style="display:flex;align-items:center;gap:4px">
           ${t.duration_ms ? `<span style="font-size:11px;color:var(--muted)">${fmtDuration(t.duration_ms)}</span>` : ''}
           <button class="btn btn-icon btn-ghost" style="color:#f87171" title="Remove"
+            aria-label="Remove ${escHtml(t.track_name)} from this playlist"
             onclick="deleteTrack('${t.id}','${playlistId}')"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
       </div>
       <div class="platform-links" style="margin-top:8px">${topLinks}</div>
-      <div style="margin-top:4px;display:flex;align-items:center;gap:10px">
+      <div style="margin-top:10px;display:flex;align-items:center;gap:10px">
         <button class="platform-expand" data-artist="${escHtml(t.artist)}" data-track="${escHtml(t.track_name)}" onclick="toggleTrackPlatforms(this)">+ More</button>
       </div>
       <div class="direct-links-wrap">
@@ -4933,6 +5032,9 @@ function renderTrackList(tracks, playlistId) {
       </div>
     </div>`;
   }).join('');
+  // What each row's buttons currently know, so + More and - Less redraw the
+  // same exact links instead of nineteen searches (finding 23).
+  container.querySelectorAll('.track-item').forEach((el, i) => { el.tmLinks = mergeExactLinks(tracks[i], null); });
 
   // Two independent passes, deliberately not chained. Chaining them is what
   // made the backfill dead the first time: enrichment's own early return
@@ -4941,28 +5043,6 @@ function renderTrackList(tracks, playlistId) {
   // stop the other, including by throwing.
   enrichTrackList(container, tracks);
   backfillIsrcs(tracks);
-
-  // Fetch odesli links sequentially to respect rate limit (10 req/min)
-  const uriTracks = tracks.filter(t => t.spotify_uri);
-  if (uriTracks.length) {
-    (async () => {
-      for (const t of uriTracks) {
-        // Stop if modal was closed
-        if (!container.isConnected) break;
-        const links = await fetchOdesliLinks(t.spotify_uri);
-        if (links) {
-          const el = container.querySelector(`[data-track-id="${t.id}"]`);
-          if (el) {
-            const linksDiv = el.querySelector('.platform-links');
-            const expandBtn = el.querySelector('.platform-expand');
-            if (linksDiv) linksDiv.innerHTML = buildPlatformLinksHtml(t.artist, t.track_name, links, expandBtn?.dataset.expanded === '1');
-          }
-        }
-        // Wait 6.5s between requests (10 req/min limit)
-        await new Promise(r => setTimeout(r, 6500));
-      }
-    })();
-  }
 
   // Init Sortable
   sortableInstance = Sortable.create(container, {
@@ -4978,11 +5058,15 @@ function renderTrackList(tracks, playlistId) {
         id: el.dataset.trackId,
         position: idx
       }));
-      // Update positions in DB
+      // Update positions in DB. supabase-js answers {error} rather than
+      // throwing, so Promise.all alone never reached the catch below and a
+      // failed save looked saved (finding 30).
       try {
-        await Promise.all(updates.map(u =>
+        const results = await Promise.all(updates.map(u =>
           sbClient.from('playlist_tracks').update({ position: u.position }).eq('id', u.id)
         ));
+        const failed = results.find(r => r.error);
+        if (failed) throw failed.error;
         // Update track numbers in UI
         items.forEach((el, idx) => {
           const numEl = el.querySelector('.track-num');
@@ -5003,22 +5087,19 @@ function renderTrackList(tracks, playlistId) {
 // an inline onclick. HTML-decodes the attribute before JS ever sees it, so a
 // quote in a track name is data, never code - escaping alone cannot fix a
 // value pasted into a JS string inside an attribute.
+//
+// It used to rebuild every button from a search URL, so + More threw away the
+// exact links the row was showing, and the searches carried no search mark
+// (finding 23). It now redraws from what the row knows, in the same order.
 function toggleTrackPlatforms(btn) {
   const artist = btn.dataset.artist || '';
   const track = btn.dataset.track || '';
   const expanded = btn.dataset.expanded === '1';
-  const linksDiv = btn.closest('.track-item').querySelector('.platform-links');
-  if (expanded) {
-    linksDiv.innerHTML = STREAMING_PLATFORMS.slice(0, TOP_PLATFORMS)
-      .map(p => `<a href="${p.url(artist, track)}" target="_blank" rel="noopener" class="platform-btn" title="${escHtml(p.name)}" aria-label="Open on ${escHtml(p.name)}">${p.icon}</a>`).join('');
-    btn.textContent = '+ More';
-    btn.dataset.expanded = '0';
-  } else {
-    linksDiv.innerHTML = STREAMING_PLATFORMS
-      .map(p => `<a href="${p.url(artist, track)}" target="_blank" rel="noopener" class="platform-btn" title="${escHtml(p.name)}" aria-label="Open on ${escHtml(p.name)}">${p.icon}</a>`).join('');
-    btn.textContent = '− Less';
-    btn.dataset.expanded = '1';
-  }
+  const item = btn.closest('.track-item');
+  const linksDiv = item.querySelector('.platform-links');
+  linksDiv.innerHTML = buildPlatformLinksHtml(artist, track, null, !expanded, item.tmLinks || null);
+  btn.textContent = expanded ? '+ More' : '− Less';
+  btn.dataset.expanded = expanded ? '0' : '1';
 }
 
 // ── Track delete stub (full logic in step 6) ──────────────────────────
@@ -5067,6 +5148,11 @@ function toggleDirectLinks(btn, trackId) {
 // Anything a platform cannot vouch for goes to a human. The row is the
 // suggestion, not the decision: the database only accepts it as pending, and
 // only a reviewer can move it on.
+//
+// Answers how many reached the queue. supabase-js reports a refusal (RLS, or
+// the 20-pending limit from migration 002) as {error} without throwing, so
+// this used to report success for a suggestion nobody would ever see
+// (finding 20).
 async function submitForReview(artist, trackName, pairs, item) {
   const isrc = item?.dataset?.isrc || null;
   const rows = pairs.map(([platform, url]) => ({
@@ -5074,12 +5160,15 @@ async function submitForReview(artist, trackName, pairs, item) {
     submitted_by: currentUser.id,
   }));
   try {
-    await sbClient.from('link_review').upsert(rows, {
+    const { error } = await sbClient.from('link_review').upsert(rows, {
       onConflict: 'artist,track_name,platform,url',
       ignoreDuplicates: true,
     });
+    if (error) { console.warn('review queue:', error.message); return 0; }
+    return rows.length;
   } catch (e) {
     console.warn('review queue:', e.message);
+    return 0;
   }
 }
 
@@ -5126,24 +5215,22 @@ async function loadReviewQueue() {
 async function decideReview(id, act, row) {
   try {
     const state = act === 'approve' ? 'approved' : 'rejected';
+    // Approving is what promotes a suggestion into the cache everyone reads, so
+    // that write comes first: a suggestion marked approved whose link never
+    // reached the cache would leave the queue and be lost (finding 20). A
+    // reviewer may replace a filled platform; the old value is kept in
+    // direct_urls_prev by the database.
+    if (state === 'approved' && row) {
+      const put = await trackLinksCacheSet(row.artist, row.track_name, {
+        ...(row.isrc ? { isrc: row.isrc } : {}),
+        direct_urls: { [row.platform]: row.url },
+      });
+      if (!put?.ok) throw new Error(put?.reason || 'the shared link was not updated');
+    }
     const { error } = await sbClient.from('link_review')
       .update({ state, reviewed_by: currentUser.id, reviewed_at: new Date().toISOString() })
       .eq('id', id);
     if (error) throw error;
-
-    if (state === 'approved' && row) {
-      // Approving is what promotes a suggestion into the cache everyone reads.
-      const { data: existing } = await sbClient.from('track_links')
-        .select('direct_urls')
-        .eq('artist', normKey(row.artist)).eq('track_name', normKey(row.track_name))
-        .maybeSingle();
-      const merged = { ...(existing?.direct_urls || {}), [row.platform]: row.url };
-      await trackLinksCacheSet(row.artist, row.track_name, {
-        direct_urls: merged,
-        direct_urls_prev: existing?.direct_urls || null,   // keep what it replaced
-        updated_by: currentUser.id,
-      });
-    }
     showToast(state === 'approved' ? 'Approved' : 'Rejected');
     loadReviewQueue();
   } catch (e) {
@@ -5159,7 +5246,9 @@ async function decideReview(id, act, row) {
 
 const URL_SHAPE = {
   spotify:      /^https:\/\/open\.spotify\.com\/(intl-[a-z]{2}\/)?track\/[A-Za-z0-9]{22}(\?.*)?$/,
-  appleMusic:   /^https:\/\/music\.apple\.com\/[a-z]{2}\/(album|song)\/[^/]+\/\d+(\?i=\d+)?$/,
+  // An album link without ?i= is the album, not the song, and checking it used
+  // to check the album's first track instead (finding 12).
+  appleMusic:   /^https:\/\/music\.apple\.com\/[a-z]{2}\/(album\/[^/?]+\/\d+\?i=\d+|song\/[^/?]+\/\d+)$/,
   youtubeMusic: /^https:\/\/music\.youtube\.com\/watch\?v=[\w-]{11}([&?].*)?$/,
   bandcamp:     /^https:\/\/[\w-]+\.bandcamp\.com\/track\/[\w-]+\/?$/,
   tidal:        /^https:\/\/(listen\.)?tidal\.com\/(browse\/)?track\/\d+(\?.*)?$/,
@@ -5186,7 +5275,10 @@ function validateDirectUrl(key, url) {
 // and compare with the same normalisation the matcher uses. This turns "trust
 // the user" into "check the claim", which is the only version that scales to
 // strangers.
-async function verifyDirectUrl(key, url, artist, track) {
+//
+// With the track's ISRC the check is by code, not by name: a name match passed
+// "Creep (Acoustic)" for Creep (finding 12).
+async function verifyDirectUrl(key, url, artist, track, isrc = null) {
   try {
     if (key === 'deezer') {
       const id = (url.match(/track\/(\d+)/) || [])[1];
@@ -5198,7 +5290,8 @@ async function verifyDirectUrl(key, url, artist, track) {
       if (!r.ok) return false;
       const d = await r.json().catch(() => null);
       if (!d?.found) return false;
-      return scoreCandidate({ artistName: d.artist, trackName: d.title }, artist, track) > 0;
+      if (isrc && d.isrc) return d.isrc.toUpperCase() === isrc.toUpperCase();
+      return scoreCandidate({ artistName: d.artist, trackName: d.title }, artist, track) >= 10;
     }
     if (key === 'appleMusic') {
       const id = (url.match(/[?&]i=(\d+)/) || url.match(/\/(\d+)(?:\?|$)/) || [])[1];
@@ -5208,7 +5301,7 @@ async function verifyDirectUrl(key, url, artist, track) {
       const { results = [] } = await r.json();
       const song = results.find(x => x.wrapperType === 'track');
       if (!song) return false;
-      return scoreCandidate(song, artist, track) > 0;
+      return scoreCandidate(song, artist, track) >= 10;
     }
   } catch (e) { /* an unreachable platform is not evidence of a bad link */ }
   return false;   // no free way to check: valid, but unproven
@@ -5219,9 +5312,16 @@ async function saveDirectLinks(trackId, playlistId, saveBtn) {
   if (!item) return;
   const inputs = item.querySelectorAll('[data-platform-key]');
   const direct_urls = {};
+  // What the person actually changed. The panel opens filled with the links the
+  // row already shows (Spotify from the import, the exact ones found by ISRC),
+  // and every save used to send all of them to the review queue again as
+  // "unproven", filling the 20-pending limit with links nobody had touched
+  // (finding 20).
+  const changed = {};
   inputs.forEach(inp => {
     const val = inp.value.trim();
     if (val) direct_urls[inp.dataset.platformKey] = val;
+    if (val && val !== inp.defaultValue.trim()) changed[inp.dataset.platformKey] = val;
   });
 
   const trackName = item.querySelector('.track-name')?.textContent?.trim();
@@ -5247,26 +5347,34 @@ async function saveDirectLinks(trackId, playlistId, saveBtn) {
     // reaches it only if the platform itself confirms the link points at this
     // recording. Anything unproven stays on this track alone - it still works
     // for its owner, it just does not speak for anybody else.
-    if (artist && trackName && currentUser) {
+    if (artist && trackName && currentUser && Object.keys(changed).length) {
+      const isrc = item.dataset.isrc || null;
       const verified = {};
       const unproven = [];
-      for (const [key, url] of Object.entries(direct_urls)) {
-        if (await verifyDirectUrl(key, url, artist, trackName)) verified[key] = url;
+      for (const [key, url] of Object.entries(changed)) {
+        if (await verifyDirectUrl(key, url, artist, trackName, isrc)) verified[key] = url;
         else unproven.push([key, url]);
       }
       if (Object.keys(verified).length) {
-        trackLinksCacheSet(artist, trackName, { direct_urls: verified });
+        // The cache never overwrites a filled platform, even with a verified
+        // link: a correction of what everybody sees is a reviewer's call.
+        const put = await trackLinksCacheSet(artist, trackName, { ...(isrc ? { isrc } : {}), direct_urls: verified });
+        for (const k of put?.refused || []) { unproven.push([k, verified[k]]); delete verified[k]; }
       }
       // Bandcamp, Tidal and YouTube have no free lookup - and that is exactly
       // where the obscure repertoire lives, so dropping these would throw away
       // the corrections that matter most. They go to a person instead.
-      if (unproven.length) await submitForReview(artist, trackName, unproven, item);
+      const queued = unproven.length ? await submitForReview(artist, trackName, unproven, item) : 0;
+      const notQueued = unproven.length - queued;
       showToast(
         !unproven.length ? 'Direct links saved'
+        : notQueued ? `Saved here. ${notQueued} could not be sent for review, try again later`
         : Object.keys(verified).length
-          ? `Saved. ${unproven.length} sent for review`
-          : `Saved here. ${unproven.length} sent for review`
+          ? `Saved. ${queued} sent for review`
+          : `Saved here. ${queued} sent for review`
       );
+    } else if (currentUser) {
+      showToast('Direct links saved');
     }
 
     // Refresh platform links
@@ -5274,16 +5382,21 @@ async function saveDirectLinks(trackId, playlistId, saveBtn) {
     const expandBtn = item.querySelector('.platform-expand');
     if (linksDiv) {
       const showAll = expandBtn?.dataset.expanded === '1';
+      item.tmLinks = { ...direct_urls };
       linksDiv.innerHTML = buildPlatformLinksHtml(
         artist || '', trackName || '', null, showAll, direct_urls
       );
     }
+    // The saved values are the new starting point for "what changed".
+    inputs.forEach(inp => { inp.defaultValue = inp.value.trim(); });
 
     // Close panel
     const panel = item.querySelector('.direct-links-panel');
     if (panel) panel.style.display = 'none';
+    // innerHTML: the label carries a glyph, and textContent printed the SVG
+    // markup as words after every save (finding 22).
     const toggleBtn = item.querySelector('.direct-links-toggle');
-    if (toggleBtn) toggleBtn.textContent = Object.keys(direct_urls).length ? '<svg class="g" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>️ Edit direct links' : '+ Add direct links';
+    if (toggleBtn) toggleBtn.innerHTML = Object.keys(direct_urls).length ? `${GLYPH_PENCIL} Edit direct links` : '+ Add direct links';
   } catch (err) {
     showToast('Error: ' + err.message);
   }
@@ -5528,6 +5641,24 @@ async function ensureHeardPlaylist() {
 }
 
 // Returns a short description of what happened, for the toast.
+let heardKeepPending = null;
+async function keepHeard(h) {
+  heardKeepPending = null;
+  if (!h || !currentUser) return;
+  heardSaved('saving');
+  try {
+    const saved = await saveHeardTrack(h.r);
+    h.rowId = saved.already ? null : (saved.id || null);
+    if (h.rowId && Object.keys(h.links || {}).length) {
+      await sbClient.from('playlist_tracks').update({ direct_urls: h.links }).eq('id', h.rowId);
+    }
+    if (heard === h) heardSaved(saved.already ? 'already' : 'saved');
+    loadPlaylists();
+  } catch (err) {
+    if (heard === h) heardSaved('failed', err.message);
+  }
+}
+
 async function saveHeardTrack(r) {
   const playlistId = await ensureHeardPlaylist();
 
@@ -5683,8 +5814,12 @@ function heardSaved(state, detail = '') {
 document.getElementById('heard-card')?.addEventListener('click', async (e) => {
   const h = heard;
   if (!h) return;
+  // The guest's "Keep it" is remembered across the sign-in and done then; it
+  // used to do nothing afterwards, and a second tap did nothing either because
+  // the handler only ever asked for an account (finding 42).
   if (e.target.closest('[data-heard-keep]')) {
-    requireAccount('keep the songs you hear');
+    if (!requireAccount('keep the songs you hear')) { heardKeepPending = h; return; }
+    keepHeard(h);
     return;
   }
   if (e.target.closest('[data-heard-more]')) {
@@ -5765,6 +5900,11 @@ if (RECOGNISER === 'shazam' && _recBtn) _recBtn.addEventListener('click', async 
     // below, which put the places to open it under the fold on every phone.
     auddStatus('');
     heardShow(r);
+    // Listening is over once the answer is on screen. The flag used to stay up
+    // through the save below, so "Listen again" in that second hid the card
+    // and did not listen (finding 43).
+    shazamListening = false;
+    _recBtn.classList.remove('recording');
     const mine = heard;
 
     // Settles with the id of the row THIS recognition saved, or null. The link
@@ -5802,7 +5942,7 @@ if (RECOGNISER === 'shazam' && _recBtn) _recBtn.addEventListener('click', async 
       if (heard === mine) heardPaintLinks();
       const links = { ...mine.links };
       if (r.artist && r.title && currentUser && Object.keys(links).length) {
-        trackLinksCacheSet(r.artist, r.title, { ...(r.isrc ? { isrc: r.isrc } : {}), direct_urls: links });
+        trackLinksCacheSet(r.artist, r.title, { ...(r.isrc ? { isrc: r.isrc } : {}), direct_urls: forEveryone(links) });
       }
       // And into the row this recognition saved - awaited, never guessed.
       return thisRowId.then((rowId) => {
@@ -5997,6 +6137,7 @@ if (_auddBtn) _auddBtn.addEventListener('click', async () => {
 // chose - and the ISRC behind it makes the other platforms exact too.
 let pendingIsrc = null;
 let pasteSeq = 0;
+let pasteBusy = false;
 
 const PASTE_SAYS = {
   'not a song':                'That is an album or a playlist. Paste a link to one song.',
@@ -6022,8 +6163,12 @@ async function readPastedLink(raw) {
   const appleId = u ? appleTrackId(u) : null;
   if (appleId === 'notTrack') return { found: false, reason: 'not a song' };
   if (appleId) {
+    // The link's own storefront: a release sold only in Georgia or Russia is
+    // not in the US one, and the lookup said "no such song" for a song the
+    // person had just played (finding 46).
+    const cc = (u.pathname.match(/^\/([a-z]{2})\//) || [])[1] || 'us';
     let res;
-    try { res = await fetch(`https://itunes.apple.com/lookup?id=${appleId}&entity=song`); }
+    try { res = await fetch(`https://itunes.apple.com/lookup?id=${appleId}&entity=song&country=${cc}`); }
     catch { return LOOKUP_FAILED; }
     if (!res.ok) return LOOKUP_FAILED;
     const t = (await res.json().catch(() => null))?.results?.find(x => x.wrapperType === 'track');
@@ -6056,7 +6201,13 @@ async function fillExactLinks(seq, r, links) {
   // An ISRC is looked up by name only with a duration to check it against.
   // YouTube and SoundCloud bring none, and a name alone is how wrong
   // recordings got in before (5 of 35 on JAZZ).
-  const isrc = r.isrc || (r.durationMs ? await discoverIsrc(r.artist, r.title, r.durationMs) : null);
+  const found = r.isrc ? null : await discoverIsrc(r.artist, r.title, r.durationMs);
+  const isrc = r.isrc || (lookupFailed(found) ? null : found);
+  // A code found by duration is a guess with a tolerance. It may serve this
+  // song for this person, but neither it nor the links it leads to are written
+  // to the cache everybody reads (finding 37): on 7 Nov a guess named the
+  // Amsterdam live take, and the next person would have inherited it as fact.
+  const guessed = !r.isrc && !!isrc;
   if (!still()) return;
   if (isrc) pendingIsrc = isrc;
   const [sp, td, dz, ap, bc] = await Promise.all([
@@ -6073,8 +6224,8 @@ async function fillExactLinks(seq, r, links) {
   if (ap && !lookupFailed(ap) && ap.appleUrl) links.appleMusic = ap.appleUrl;
   if (bc && !lookupFailed(bc)) links.bandcamp = bc;
   renderPlatformLinks(r.artist, r.title, 'search-platform-links', platformsExpanded);
-  if (currentUser) {
-    trackLinksCacheSet(r.artist, r.title, { ...(isrc ? { isrc } : {}), direct_urls: { ...links } });
+  if (currentUser && !guessed) {
+    trackLinksCacheSet(r.artist, r.title, { ...(isrc ? { isrc } : {}), direct_urls: forEveryone(links) });
   }
 }
 
@@ -6083,10 +6234,15 @@ document.getElementById('btn-parse-link').addEventListener('click', async () => 
   const raw = input.value.trim();
   if (!raw) return;
   const seq = ++pasteSeq;
+  // A paste outranks the typed-name match: while it is being read, the match
+  // timer from the last keystroke must not choose a recording, which used to
+  // cancel the paste without a word (finding 44).
+  clearTimeout(matchTimer);
+  pasteBusy = true;
   setLoading('btn-parse-link', true);
   let r;
   try { r = await readPastedLink(raw); }
-  finally { setLoading('btn-parse-link', false); }
+  finally { setLoading('btn-parse-link', false); pasteBusy = false; }
   if (seq !== pasteSeq) return;
 
   if (lookupFailed(r)) { showToast('Could not reach the music service, try again', 4000); return; }
@@ -6203,11 +6359,12 @@ function scheduleMatch(artist, track) {
   // A pasted or recognised song is already the exact recording.
   if (pendingDirectUrls || !artist || track.length < 2) return;
   matchTimer = setTimeout(async () => {
+    if (pasteBusy) return;
     const el = document.getElementById('search-match');
     el.hidden = false;
     el.innerHTML = '<p class="match-head">Finding the recording…</p>';
     const found = await findRecordings(artist, track);
-    if (seq !== matchSeq) return;
+    if (seq !== matchSeq || pasteBusy) return;
     if (lookupFailed(found)) {
       el.innerHTML = '<p class="match-head">Could not reach Apple Music to check this song, so the links below are searches.</p>';
       return;
@@ -6217,7 +6374,10 @@ function scheduleMatch(artist, track) {
       el.innerHTML = '<p class="match-head">Not found in Apple Music, so the links below are searches, not the song itself.</p>';
       return;
     }
-    if (scoreCandidate(found[0], artist, track) >= 10) chooseMatch(found[0], false);
+    // Chosen for the person only on the same title by the same name: 12.
+    // A name that merely contains the artist's ("Кино Фильм" for Кино) scores
+    // 10 and is offered for a tap instead - measured 9 Nov, it was being picked.
+    if (scoreCandidate(found[0], artist, track) >= 12) chooseMatch(found[0], false);
     else paintMatch();
   }, 600);
 }
@@ -6245,11 +6405,7 @@ async function findRecordings(artist, track) {
   const results = await catalogueSongs(`${artist} ${track}`.trim());
   if (lookupFailed(results)) return LOOKUP_FAILED;
   const songs = results.filter(c => c.wrapperType === 'track' && c.trackName && c.artistName && c.trackViewUrl);
-  const a = normLoose(artist);
-  const byArtist = songs.filter(c => {
-    const ca = normLoose(c.artistName);
-    return ca === a || ca.includes(a) || a.includes(ca);
-  });
+  const byArtist = songs.filter(c => artistMatches(c.artistName, artist));
   // A misspelt artist still gets the catalogue's own order to choose from.
   const byName = byArtist.length ? byArtist : songs;
   // And the artist's other songs are not candidates: half the typed title's
@@ -6273,8 +6429,11 @@ async function findRecordings(artist, track) {
     return a !== b ? a < b : compilation(p) && !compilation(c);
   };
   const firstByTitle = new Map();
+  // Keyed by artist as well: with a misspelt artist the pool holds everybody's
+  // Hallelujah, and keying by title alone folded Jeff Buckley into Leonard
+  // Cohen so his recording could not be chosen at all (finding 39).
   pool.forEach((c, i) => {
-    const k = normLoose(c.trackName);
+    const k = `${normLoose(c.artistName)}|${normLoose(c.trackName)}`;
     const prev = firstByTitle.get(k);
     if (!prev) firstByTitle.set(k, { c, i });
     else if (earlier(c, prev.c)) firstByTitle.set(k, { c, i: prev.i });
@@ -6327,7 +6486,8 @@ function chooseMatch(c, byTap) {
   // playlist shows it the moment the track lands there.
   if (currentUser && c.artworkUrl100) {
     trackLinksCacheSet(c.artistName, c.trackName, {
-      artwork_url: bigArt(c.artworkUrl100), preview_url: c.previewUrl || null, enrich_missed_at: null,
+      ...(c.isrc ? { isrc: c.isrc } : {}),
+      artwork_url: bigArt(c.artworkUrl100), preview_url: c.previewUrl || null,
     });
   }
   // What the shared cache already knows about this name comes first: the
@@ -6338,11 +6498,16 @@ function chooseMatch(c, byTap) {
   (async () => {
     const hit = await trackLinksCacheGet(c.artistName, c.trackName);
     if (seq !== pasteSeq || pendingDirectUrls !== links) return;
-    // The cache is keyed by name, so its links are only borrowed when it agrees
-    // on the recording, or when the catalogue gave no code to disagree with.
-    const isrc = c.isrc || hit?.isrc || null;
-    if (!c.isrc || !hit?.isrc || hit.isrc === c.isrc) {
-      for (const [k, v] of Object.entries(hit?.direct_urls || {})) if (v && !links[k]) links[k] = v;
+    // The cache is keyed by name, so its links are only borrowed when it names
+    // the same recording: the same code as the catalogue, or, when the
+    // catalogue gave none, a code of its own. A row without a code was not
+    // borrowable once the catalogue had named one - its Spotify could be
+    // another take, and saving it beside the exact code made the pair look
+    // proven for everybody (finding 41).
+    const agrees = hit?.isrc && (!c.isrc || hit.isrc === c.isrc);
+    const isrc = c.isrc || (agrees ? hit.isrc : null);
+    if (agrees) {
+      for (const [k, v] of Object.entries(hit.direct_urls || {})) if (v && !links[k]) links[k] = v;
     }
     if (isrc) pendingIsrc = isrc;
     renderPlatformLinks(c.artistName, c.trackName, 'search-platform-links', platformsExpanded);
@@ -6392,7 +6557,7 @@ document.getElementById('search-artist').addEventListener('input', function() {
       acShow('ac-artist', artists.map((a, i) => `
         <div class="ac-item" data-val="${escHtml(a.name)}" tabindex="-1">
           <span>${escHtml(a.name)}</span>
-          ${a['life-span']?.begin ? `<span class="ac-item-sub">${a.country || ''} · ${a['life-span'].begin.slice(0,4)}</span>` : ''}
+          ${a['life-span']?.begin ? `<span class="ac-item-sub">${escHtml(a.country || '')} · ${escHtml(String(a['life-span'].begin).slice(0,4))}</span>` : ''}
         </div>`).join(''));
       document.getElementById('ac-artist').querySelectorAll('.ac-item').forEach(el => {
         el.addEventListener('mousedown', e => {
@@ -6401,6 +6566,11 @@ document.getElementById('search-artist').addEventListener('input', function() {
           document.getElementById('search-artist').value = val;
           acSelectedArtist = val;
           acHide('ac-artist');
+          // A pick is an edit: the recording chosen for the old text no longer
+          // applies (finding 40).
+          pendingDirectUrls = null;
+          pendingIsrc = null;
+          updateSearchPreview();
           document.getElementById('search-track').focus();
         });
       });
@@ -6441,6 +6611,8 @@ document.getElementById('search-track').addEventListener('input', function() {
           document.getElementById('search-track').value = el.dataset.title;
           document.getElementById('search-artist').value = el.dataset.artist;
           acHide('ac-track');
+          pendingDirectUrls = null;
+          pendingIsrc = null;
           updateSearchPreview();
         });
       });
@@ -6542,6 +6714,7 @@ async function onSignedIn(user) {
   // If they arrived from someone's shared page and pressed Save, hand them the
   // playlist now that there is an account to hand it to.
   claimPendingPlaylist();
+  if (heardKeepPending && heardKeepPending === heard) keepHeard(heardKeepPending);
   refreshReviewSection();
   setTimeout(warmAllArtwork, 4000);
 }
@@ -6710,6 +6883,13 @@ if (_delConfirm) _delConfirm.addEventListener('click', async () => {
   _delConfirm.textContent = 'Deleting...';
   try {
     const { data: { session } } = await sbClient.auth.getSession();
+    // The token is the account the worker deletes, and it lives in storage that
+    // every tab shares: a sign-in in another tab replaces it while this one
+    // still shows the old person. Typing this account's address would then
+    // have deleted the other one (finding 2).
+    if (!session || session.user?.id !== currentUser?.id) {
+      throw new Error('this tab is signed in as someone else now. Reload the page and check which account it is');
+    }
     const res = await fetch(MUSIC_NIGHT_WORKER + '/delete-account', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + session?.access_token },
@@ -6747,6 +6927,21 @@ if (_delConfirm) _delConfirm.addEventListener('click', async () => {
 // reaches the SIGNED_OUT branch of the listener without passing this button.
 function clearPersonalStorage() {
   clearRecovery();
+  // What the last person left on screen, not only on disk: the song in the
+  // form, the recording chosen for it, their playlists in the Add list, the
+  // unread dot, the filter, and any sheet still open (finding 3).
+  for (const id of ['search-artist', 'search-track', 'paste-link-input', 'playlist-filter']) {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  }
+  pendingDirectUrls = null;
+  pendingIsrc = null;
+  try { hideMatch(); } catch (e) {}
+  playlistFilter = '';
+  playlists = [];
+  try { updatePlaylistSelect(); updateSearchPreview(); setFeedbackUnread(false); } catch (e) {}
+  document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open'));
+  if (feedbackChannel) { try { sbClient.removeChannel(feedbackChannel); } catch (e) {} feedbackChannel = null; }
   heardHide();   // the last person's song, and an Undo that pointed at their row
   try {
     ['spotify_token', 'spotify_verifier', 'spotify_verifier_ts', 'tunemail_pending_copy', 'tunemail_services']
@@ -6902,7 +7097,7 @@ function renderSpotifyPlaylists(playlists) {
   container.innerHTML = playlists.map(p => `
     <div class="card" style="cursor:pointer;margin-bottom:8px" data-sp-id="${escHtml(p.id)}" data-sp-name="${escHtml(p.name)}" data-sp-total="${p.tracks?.total ?? 0}" onclick="importSpotifyPlaylist(this.dataset.spId, this.dataset.spName, +this.dataset.spTotal)">
       <div style="display:flex;align-items:center;gap:10px">
-        ${p.images?.[0] ? `<img src="${p.images[0].url}" style="width:44px;height:44px;border-radius:6px;object-fit:cover;flex-shrink:0">` : '<div style="width:44px;height:44px;border-radius:6px;background:var(--primary-soft);flex-shrink:0"></div>'}
+        ${p.images?.[0] ? `<img src="${safeUrl(p.images[0].url)}" alt="" style="width:44px;height:44px;border-radius:6px;object-fit:cover;flex-shrink:0">` : '<div style="width:44px;height:44px;border-radius:6px;background:var(--primary-soft);flex-shrink:0"></div>'}
         <div style="min-width:0">
           <div style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(p.name)}</div>
           <div style="font-size:12px;color:var(--muted)">${p.tracks?.total ?? '?'} tracks</div>
@@ -6921,6 +7116,7 @@ async function importSpotifyPlaylist(spotifyId, name, total) {
   document.getElementById('spotify-step-importing').style.display = '';
   document.getElementById('spotify-importing-text').textContent = `Importing ${total} tracks…`;
 
+  let made = null;
   try {
     const tracks = await spotifyGetAllTracks(spotifyId, token);
 
@@ -6941,6 +7137,7 @@ async function importSpotifyPlaylist(spotifyId, name, total) {
       .insert({ user_id: currentUser.id, name, is_public: false, public_slug: slug, spotify_playlist_id: spotifyId })
       .select().single();
     if (plErr) throw plErr;
+    made = pl;
 
     // Insert tracks in batches
     const rows = tracks.map((t, i) => ({
@@ -6979,7 +7176,10 @@ async function importSpotifyPlaylist(spotifyId, name, total) {
     showToast(`"${name}" imported, ${rows.length} tracks`);
     await loadPlaylists();
   } catch (err) {
-    showToast('Import failed: ' + err.message);
+    // All or nothing: a playlist left with the first batches stayed out of
+    // the list until a reload, and a retry made a second one (finding 51).
+    if (made) await sbClient.from('music_playlists').delete().eq('id', made.id);
+    showToast('Import failed: ' + err.message + '. Nothing was kept, try again.');
     console.warn(err);
     document.getElementById('spotify-step-select').style.display = '';
     document.getElementById('spotify-step-importing').style.display = 'none';
@@ -7042,9 +7242,12 @@ function openSpotifyImport() {
 
 document.getElementById('btn-spotify-connect').addEventListener('click', spotifyLogin);
 
+// Back to the import sheet on its CSV tab, then the file picker: the sheet was
+// already closed by openModal, so the chosen file was read into a sheet nobody
+// could see (finding 50).
 const _toCsv = document.getElementById('btn-spotify-to-csv');
 if (_toCsv) _toCsv.addEventListener('click', () => {
-  closeModal('overlay-spotify');
+  document.getElementById('btn-import-text').click();
   document.getElementById('csv-file-input')?.click();
 });
 
@@ -7099,15 +7302,76 @@ function switchImportTab(tab) {
   importedTracks = [];
   renderImportPreview([]);
   document.getElementById('btn-import-confirm').disabled = true;
+  // The file chosen before belongs to the tab being left (finding 58).
+  document.getElementById('csv-file-input').value = '';
+  document.getElementById('csv-file-name').style.display = 'none';
+  const note = document.getElementById('csv-isrc-note');
+  if (note) note.style.display = 'none';
 }
 
 // ── CSV Parser ────────────────────────────────────────────────────────
-function parseCSV(text) {
-  const lines = text.split('\n').filter(l => l.trim());
-  if (!lines.length) return [];
+// Records, not lines: a quoted field may hold a line break (a note, an album
+// with a subtitle), and splitting on \n first cut that row in two (finding 57).
+// The delimiter is read from the header, because Excel in most of Europe saves
+// CSV with semicolons, and a semicolon file parsed on commas put the whole row
+// into one column - the ISRC check then took a run of letters as a code
+// (finding 54).
+function parseCSVRecords(text, delim) {
+  const rows = [];
+  let row = [], cur = '', inQuote = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQuote) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { cur += '"'; i++; } else inQuote = false;
+      } else cur += c;
+    } else if (c === '"') inQuote = true;
+    else if (c === delim) { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(cur); cur = '';
+      if (row.some(v => v.trim())) rows.push(row);
+      row = [];
+    } else cur += c;
+  }
+  row.push(cur);
+  if (row.some(v => v.trim())) rows.push(row);
+  return rows;
+}
 
-  // Parse header
-  const header = parseCSVRow(lines[0]).map(h => h.toLowerCase().trim());
+function csvDelimiter(text) {
+  const head = text.slice(0, text.search(/\r?\n/) >>> 0 || text.length);
+  let best = ',', bestN = -1;
+  for (const d of [',', ';', '\t']) {
+    let n = 0, q = false;
+    for (const c of head) { if (c === '"') q = !q; else if (c === d && !q) n++; }
+    if (n > bestN) { best = d; bestN = n; }
+  }
+  return best;
+}
+
+const ISRC_SHAPE = /^[A-Z]{2}[A-Z0-9]{3}\d{7}$/;
+
+// Exporters disagree on the unit. "Duration (ms)" is milliseconds; a bare
+// "duration" is often seconds or m:ss, and reading 213 seconds as 213 ms gave a
+// duration that matched no recording at all (finding 55).
+function parseDuration(raw, headerName) {
+  const v = String(raw || '').trim();
+  if (!v) return null;
+  const clock = v.match(/^(?:(\d+):)?(\d{1,2}):(\d{2})(?:\.\d+)?$/);
+  if (clock) return ((+(clock[1] || 0) * 60 + +clock[2]) * 60 + +clock[3]) * 1000;
+  const n = parseFloat(v.replace(',', '.'));
+  if (!isFinite(n) || n <= 0) return null;
+  if (/\bms\b|millis/.test(headerName)) return Math.round(n);
+  return n < 36000 ? Math.round(n * 1000) : Math.round(n);
+}
+
+function parseCSV(text) {
+  text = String(text || '').replace(/^﻿/, '');
+  const records = parseCSVRecords(text, csvDelimiter(text));
+  if (!records.length) return [];
+
+  const header = records[0].map(h => h.toLowerCase().trim());
   const colIdx = {
     trackName:   findCol(header, ['track name','title','name']),
     artist:      findCol(header, ['artist name','artist','artists']),
@@ -7120,53 +7384,42 @@ function parseCSV(text) {
     // instead of the app having to guess the recording from its name later.
     isrc:        findCol(header, ['isrc']),
   };
+  // The apostrophe the exporter puts before a formula-like cell comes off again.
+  const col = (cols, k) => (colIdx[k] >= 0 ? (cols[colIdx[k]] || '').trim().replace(/^'(?=[=+\-@])/, '') : '');
 
   const tracks = [];
-  for (let i = 1; i < lines.length; i++) {
-    const cols = parseCSVRow(lines[i]);
-    const trackName = colIdx.trackName >= 0 ? (cols[colIdx.trackName] || '').trim() : '';
-    const artist    = colIdx.artist    >= 0 ? (cols[colIdx.artist]    || '').trim() : '';
+  for (let i = 1; i < records.length; i++) {
+    const cols = records[i];
+    const trackName = col(cols, 'trackName');
     if (!trackName) continue;
+    // Normalised (exporters vary on case and some pad with spaces or dashes),
+    // then held to the ISRC's own shape: anything else is not a code.
+    const isrc = col(cols, 'isrc').toUpperCase().replace(/[^A-Z0-9]/g, '');
     tracks.push({
       track_name:   trackName,
-      artist:       artist,
-      album:        colIdx.album       >= 0 ? (cols[colIdx.album]       || '').trim() : '',
-      duration_ms:  colIdx.duration    >= 0 ? parseInt(cols[colIdx.duration] || 0) || null : null,
-      spotify_uri:  colIdx.spotifyUri  >= 0 ? (cols[colIdx.spotifyUri]  || '').trim() : '',
-      release_date: colIdx.releaseDate >= 0 ? (cols[colIdx.releaseDate] || '').trim() : '',
-      // Normalised: exporters vary on case and some pad with spaces or dashes.
-      isrc: colIdx.isrc >= 0
-        ? ((cols[colIdx.isrc] || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '') || null)
-        : null,
+      artist:       col(cols, 'artist'),
+      album:        col(cols, 'album'),
+      duration_ms:  colIdx.duration >= 0 ? parseDuration(cols[colIdx.duration], header[colIdx.duration]) : null,
+      spotify_uri:  col(cols, 'spotifyUri'),
+      release_date: col(cols, 'releaseDate'),
+      isrc:         ISRC_SHAPE.test(isrc) ? isrc : null,
     });
   }
   return tracks;
 }
 
+// An exact header first, then a header containing the name: otherwise "name"
+// found "artist name" before "name".
 function findCol(header, names) {
+  for (const n of names) {
+    const idx = header.indexOf(n);
+    if (idx >= 0) return idx;
+  }
   for (const n of names) {
     const idx = header.findIndex(h => h.includes(n));
     if (idx >= 0) return idx;
   }
   return -1;
-}
-
-function parseCSVRow(line) {
-  const cols = [];
-  let cur = '', inQuote = false;
-  for (let i = 0; i < line.length; i++) {
-    const c = line[i];
-    if (c === '"') {
-      if (inQuote && line[i+1] === '"') { cur += '"'; i++; }
-      else inQuote = !inQuote;
-    } else if (c === ',' && !inQuote) {
-      cols.push(cur); cur = '';
-    } else {
-      cur += c;
-    }
-  }
-  cols.push(cur);
-  return cols;
 }
 
 // ── Text Parser ───────────────────────────────────────────────────────
@@ -7177,7 +7430,13 @@ function parseTrackList(text) {
     const clean = line.replace(/^[\d]+[.)]\s*/, '').trim();
     if (!clean) continue;
     let artist = '', trackName = '';
-    const sepMatch = clean.match(/^(.+?)\s*[-\u2014\u2013:]\s*(.+)$/);
+    // The separator is a dash with spaces round it (or a dash of the long
+    // kinds, or a colon then a space). A bare hyphen is part of a name: the
+    // old pattern cut "a-ha - Take On Me" into "a" and "ha - Take On Me", and
+    // Jay-Z into "Jay" (finding 49).
+    const sepMatch = clean.match(/^(.+?)\s+[-\u2014\u2013]\s+(.+)$/)
+      || clean.match(/^(.+?)\s*[\u2014\u2013]\s*(.+)$/)
+      || clean.match(/^([^:]+?):\s+(.+)$/);
     if (sepMatch) {
       artist    = sepMatch[1].trim();
       trackName = sepMatch[2].trim();
@@ -7265,7 +7524,11 @@ function showChosenFile(file, text) {
   if (note) {
     const withIsrc = tracks.filter(t => t.isrc).length;
     if (!tracks.length) {
-      note.style.display = 'none';
+      // Said, not hidden: a file with no recognisable columns did nothing at
+      // all before (finding 59).
+      note.textContent = 'No tracks found in this file. It needs a header row with a track name (or title) column, and ideally artist and ISRC.';
+      note.style.color = '#f0b849';
+      note.style.display = '';
     } else if (withIsrc === tracks.length) {
       note.textContent = `All ${tracks.length} tracks carry an ISRC, so every link will be exact.`;
       note.style.color = 'var(--muted)';
@@ -7343,13 +7606,20 @@ document.getElementById('btn-import-confirm').addEventListener('click', async ()
   if (!currentPlaylist) return;
 
   setLoading('btn-import-confirm', true);
+  let written = 0;
   try {
-    const { data: existing } = await sbClient
+    // A failed read here used to start the import at position 0, on top of the
+    // tracks already there (finding 51).
+    const { data: existing, error: posErr } = await sbClient
       .from('playlist_tracks').select('position')
       .eq('playlist_id', currentPlaylist.id)
       .order('position', { ascending: false }).limit(1);
+    if (posErr) throw posErr;
     let startPos = existing?.length ? (existing[0].position + 1) : 0;
 
+    // isrc is carried: the file's code is the exact recording, and it was
+    // parsed, promised in the sheet ("every link will be exact") and then left
+    // out of the row, so 41 of 41 arrived without it (finding 48).
     const rows = importedTracks.map((t, i) => ({
       playlist_id:  currentPlaylist.id,
       artist:       t.artist       || '',
@@ -7358,6 +7628,7 @@ document.getElementById('btn-import-confirm').addEventListener('click', async ()
       duration_ms:  t.duration_ms  || null,
       spotify_uri:  t.spotify_uri  || null,
       release_date: t.release_date || null,
+      isrc:         t.isrc         || null,
       genre:        null,
       position:     startPos + i
     }));
@@ -7377,6 +7648,7 @@ document.getElementById('btn-import-confirm').addEventListener('click', async ()
         ({ error } = await sbClient.from('playlist_tracks').insert(slice()));
       }
       if (error) throw error;
+      written += Math.min(50, rows.length - i);
     }
 
     closeModal('overlay-import');
@@ -7384,35 +7656,77 @@ document.getElementById('btn-import-confirm').addEventListener('click', async ()
     await loadPlaylistTracks(currentPlaylist.id);
     await loadPlaylists();
   } catch (err) {
-    showToast('Error: ' + err.message);
     console.warn(err);
+    if (written) {
+      // What is in, said out loud, and only the rest left to retry: pressing
+      // Import again used to add the first batches a second time (finding 51).
+      importedTracks = importedTracks.slice(written);
+      showToast(`${written} imported, ${importedTracks.length} not: ${err.message}. Press Import to add the rest.`);
+      loadPlaylistTracks(currentPlaylist.id);
+      loadPlaylists();
+    } else {
+      showToast('Error: ' + err.message);
+    }
   }
   setLoading('btn-import-confirm', false);
 });
 
 // ── Export ───────────────────────────────────────────────────────────
+// Every row, a page at a time, or an error. It returned data || [] on failure,
+// so an offline export downloaded an empty file under "CSV exported", and a
+// playlist past the server's 1000-row page came out cut short (finding 52).
 async function getTracksForExport(playlistId) {
-  const { data } = await sbClient
-    .from('playlist_tracks')
-    .select('*')
-    .eq('playlist_id', playlistId)
-    .order('position', { ascending: true });
-  return data || [];
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await sbClient
+      .from('playlist_tracks')
+      .select('*')
+      .eq('playlist_id', playlistId)
+      .order('position', { ascending: true })
+      .range(from, from + 999);
+    if (error) throw error;
+    out.push(...(data || []));
+    if (!data || data.length < 1000) return out;
+  }
 }
 
-function downloadFile(filename, content, mime) {
+// In the app shell a download link does nothing: WKWebView hands blob: URLs to
+// the system, which cannot open them, and the toast said "exported" anyway
+// (finding 53). There the file goes to the share sheet, which can save it to
+// Files; a browser keeps the plain download. Answers whether it went anywhere.
+async function downloadFile(filename, content, mime) {
   const blob = new Blob([content], { type: mime });
+  if (IS_NATIVE_SHELL) {
+    try {
+      const file = new File([blob], filename, { type: mime });
+      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return true; }
+    } catch (e) {
+      if (e?.name === 'AbortError') return false;
+    }
+    showToast('Export works on tunemail.app in a browser. The app cannot save files yet.');
+    return false;
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  // Revoked later, not at once: Safari can still be reading it after click().
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  return true;
 }
+
+// A cell that starts with = + - @ is a formula to Excel and Numbers; a track
+// called =HYPERLINK(...) would run as one in the file (finding 56).
+const csvSafe = (v) => { const t = String(v ?? ''); return /^[=+\-@\t\r]/.test(t) ? "'" + t : t; };
 
 document.getElementById('btn-export-json').addEventListener('click', async () => {
   if (!currentPlaylist) return;
-  const tracks = await getTracksForExport(currentPlaylist.id);
+  let tracks;
+  try { tracks = await getTracksForExport(currentPlaylist.id); }
+  catch (e) { showToast('Could not export: ' + e.message); return; }
   const payload = {
     name: currentPlaylist.name,
     description: currentPlaylist.description || '',
@@ -7435,28 +7749,51 @@ document.getElementById('btn-export-json').addEventListener('click', async () =>
     }))
   };
   const filename = (currentPlaylist.name.replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'playlist') + '.json';
-  downloadFile(filename, JSON.stringify(payload, null, 2), 'application/json');
-  showToast('JSON exported');
+  if (await downloadFile(filename, JSON.stringify(payload, null, 2), 'application/json')) showToast('JSON exported');
 });
 
 document.getElementById('btn-export-csv').addEventListener('click', async () => {
   if (!currentPlaylist) return;
-  const tracks = await getTracksForExport(currentPlaylist.id);
+  let tracks;
+  try { tracks = await getTracksForExport(currentPlaylist.id); }
+  catch (e) { showToast('Could not export: ' + e.message); return; }
   // Header names chosen to match what parseCSV looks for, so this file imports
   // back into Tunemail - and into Soundiiz and Spotlistr, which read the same
   // Spotify-shaped column names.
-  const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const q = (v) => `"${csvSafe(v).replace(/"/g, '""')}"`;
   const rows = ['artist,track name,album,isrc,duration (ms),spotify uri,release date,genre',
     ...tracks.map(t => [
       q(t.artist), q(t.track_name), q(t.album), q(t.isrc),
       q(t.duration_ms ?? ''), q(t.spotify_uri), q(t.release_date), q(t.genre),
     ].join(','))];
   const filename = (currentPlaylist.name.replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'playlist') + '.csv';
-  downloadFile(filename, rows.join('\n'), 'text/csv');
-  showToast('CSV exported');
+  if (await downloadFile(filename, rows.join('\n'), 'text/csv')) showToast('CSV exported');
 });
 
 // ── Public playlist: load ─────────────────────────────────────────────
+// A platform's player loads on a tap, not with the page. Loaded at once, every
+// visitor's browser called Spotify, Apple, Deezer and SoundCloud with their
+// address and cookies before touching anything, which the privacy page said
+// does not happen (finding 81). The tap is the consent.
+function embedSlot(service, src, height, attrs) {
+  const h = Number(height) || 300;
+  return `<button type="button" class="embed-load" data-src="${escHtml(src)}" data-h="${h}" data-attrs="${escHtml(attrs)}"
+            style="height:${Math.min(h, 160)}px" aria-label="Load the ${escHtml(service)} player">
+            <span>Load the ${escHtml(service)} player</span>
+            <span class="embed-load-sub">${escHtml(service)} sees your visit once it loads</span>
+          </button>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('.embed-load');
+  if (!b) return;
+  const src = b.dataset.src;
+  try { if (new URL(src).protocol !== 'https:') return; } catch { return; }
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `<iframe src="${escHtml(src)}" style="border-radius:12px;width:100%;border:none;overflow:hidden;background:transparent"
+    height="${Number(b.dataset.h) || 300}" ${b.dataset.attrs || ''}></iframe>`;
+  b.replaceWith(wrap.firstElementChild);
+});
+
 async function loadPublicPlaylist(slug) {
   try {
     // Load playlist
@@ -7465,9 +7802,20 @@ async function loadPublicPlaylist(slug) {
       .select('*')
       .eq('public_slug', slug)
       .eq('is_public', true)
-      .single();
+      .maybeSingle();
 
-    if (plErr || !pl) {
+    // A request that failed is not a playlist that is gone: both used to read
+    // "may have been made private or deleted" (finding 65).
+    if (plErr) {
+      document.getElementById('public-playlist-name').textContent = 'Could not load this playlist';
+      document.getElementById('public-tracks').innerHTML = `
+        <div class="empty-state">
+          <p>Check the connection, then try again.</p>
+          <button class="btn btn-secondary" style="max-width:200px;margin:12px auto 0" onclick="location.reload()">Try again</button>
+        </div>`;
+      return;
+    }
+    if (!pl) {
       document.getElementById('public-playlist-name').textContent = 'Playlist Not Found';
       document.getElementById('public-tracks').innerHTML = `
         <div class="empty-state">
@@ -7488,6 +7836,15 @@ async function loadPublicPlaylist(slug) {
     ]);
     const authorName = profileRes?.data?.display_name || '';
     const authorUsername = profileRes?.data?.username || '';
+    if (tracksRes?.error) {
+      document.getElementById('public-playlist-name').textContent = pl.name;
+      document.getElementById('public-tracks').innerHTML = `
+        <div class="empty-state">
+          <p>The tracks did not load. Check the connection, then try again.</p>
+          <button class="btn btn-secondary" style="max-width:200px;margin:12px auto 0" onclick="location.reload()">Try again</button>
+        </div>`;
+      return;
+    }
     const trackList = tracksRes?.data || [];
 
     // Render header
@@ -7495,7 +7852,7 @@ async function loadPublicPlaylist(slug) {
     // Both are attacker-chosen: display_name has no validation at all, and the
     // username rule is client-side only. This is the page anonymous visitors open.
     const byPart = authorName
-      ? ` · shared by ${escHtml(authorName)}${authorUsername ? ` <a href="?u=${encodeURIComponent(authorUsername)}" style="color:#a78bfa;text-decoration:none;font-family:var(--font-text);display:inline-block;padding:14px 4px">@${escHtml(authorUsername)}</a>` : ''}`
+      ? ` · shared by ${escHtml(authorName)}${authorUsername ? ` <a href="?u=${encodeURIComponent(authorUsername)}" style="color:var(--primary-text);text-decoration:none;font-family:var(--font-text);display:inline-block;padding:14px 4px">@${escHtml(authorUsername)}</a>` : ''}`
       : '';
     // Counting rows and calling the result "tracks" is a lie when the playlist is
     // an embed: the player above is holding songs this count cannot see. Say
@@ -7507,10 +7864,12 @@ async function loadPublicPlaylist(slug) {
     document.getElementById('public-playlist-meta').innerHTML =
       countPart ? `${countPart}${byPart}` : (byPart ? byPart.replace(/^\s*·\s*/, '') : '');
 
+    // The sender's note, in the block made for it: it sat in 13px grey with its
+    // line breaks folded away (finding 69).
     if (pl.description) {
-      const descEl = document.getElementById('public-desc');
-      descEl.textContent = pl.description;
-      descEl.style.display = '';
+      const noteEl = document.getElementById('public-note');
+      noteEl.textContent = pl.description;
+      noteEl.style.display = '';
     }
 
     // Set page title
@@ -7532,9 +7891,7 @@ async function loadPublicPlaylist(slug) {
       embedHtml += `
         <div style="margin-bottom:12px">
           <div style="display:flex;align-items:center;gap:6px;font-family:var(--font-text);font-weight:600;font-size:11.5px;letter-spacing:.05em;color:var(--muted);margin-bottom:6px">${SVG_ICONS.spotify} SPOTIFY</div>
-          <iframe src="${spotifyEmbedSrc}"
-            style="border-radius:12px;width:100%;border:none" height="352"
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+          ${embedSlot('Spotify', spotifyEmbedSrc, 352, 'allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"')}
         </div>`;
     }
 
@@ -7563,10 +7920,7 @@ async function loadPublicPlaylist(slug) {
         embedHtml += `
           <div style="margin-bottom:12px">
             <div style="display:flex;align-items:center;gap:6px;font-family:var(--font-text);font-weight:600;font-size:11.5px;letter-spacing:.05em;color:var(--muted);margin-bottom:6px">${SVG_ICONS.apple} APPLE MUSIC</div>
-            <iframe src="${appleEmbedUrl}"
-              style="border-radius:12px;width:100%;border:none;overflow:hidden;background:transparent" height="450"
-              sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
-              allow="autoplay *; encrypted-media *;" loading="lazy"></iframe>
+            ${embedSlot('Apple Music', appleEmbedUrl, 450, 'sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation" allow="autoplay *; encrypted-media *;"')}
           </div>`;
       }
     }
@@ -7577,9 +7931,7 @@ async function loadPublicPlaylist(slug) {
         embedHtml += `
           <div style="margin-bottom:12px">
             <div style="display:flex;align-items:center;gap:6px;font-family:var(--font-text);font-weight:600;font-size:11.5px;letter-spacing:.05em;color:var(--muted);margin-bottom:6px">${SVG_ICONS.deezer} DEEZER</div>
-            <iframe src="https://widget.deezer.com/widget/dark/playlist/${deezerId}"
-              style="border-radius:12px;width:100%;border:none" height="350"
-              allow="encrypted-media; clipboard-write" loading="lazy"></iframe>
+            ${embedSlot('Deezer', `https://widget.deezer.com/widget/dark/playlist/${deezerId}`, 350, 'allow="encrypted-media; clipboard-write"')}
           </div>`;
       }
     }
@@ -7588,8 +7940,7 @@ async function loadPublicPlaylist(slug) {
       embedHtml += `
         <div style="margin-bottom:12px">
           <div style="display:flex;align-items:center;gap:6px;font-family:var(--font-text);font-weight:600;font-size:11.5px;letter-spacing:.05em;color:var(--muted);margin-bottom:6px">${SVG_ICONS.soundcloud} SOUNDCLOUD</div>
-          <iframe src="https://w.soundcloud.com/player/?url=${encodeURIComponent(pl.soundcloud_url)}&color=%237c3aed&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=true"
-            style="border-radius:12px;width:100%;border:none" height="300" loading="lazy"></iframe>
+          ${embedSlot('SoundCloud', `https://w.soundcloud.com/player/?url=${encodeURIComponent(pl.soundcloud_url)}&color=%237c3aed&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=true`, 300, '')}
         </div>`;
     }
 
@@ -7597,8 +7948,11 @@ async function loadPublicPlaylist(slug) {
       // The "or open on any platform" line only earns its place when there is
       // something underneath it to open.
       const hasAlternatives = trackList.length > 0;
+      // The container already has the 16px side padding and the top margin;
+      // a second wrapper with both put the players 16px inside the track list
+      // on each side (finding 72).
       embedDiv.innerHTML = `
-        <div style="padding:0 16px;margin-top:16px">${embedHtml}</div>
+        <div>${embedHtml}</div>
         ${hasAlternatives ? '<div class="divider" style="margin:16px 0"></div>' : ''}
         ${hasAlternatives ? `<div style="font-family:var(--font-text);font-weight:600;font-size:12.5px;letter-spacing:.05em;color:var(--muted);margin-bottom:8px;text-align:center;padding:0 16px">OR OPEN ON ANY PLATFORM</div>` : ''}
       `;
@@ -7648,10 +8002,12 @@ async function loadPublicPlaylist(slug) {
 
 function renderPublicTracks(trackList) {
     const container = document.getElementById('public-tracks');
+    // The row's own exact links from the first paint, the same way the owner's
+    // list draws them. They arrived with the row and were ignored, so the
+    // recipient saw four searches until enrichment found something - and for a
+    // Bandcamp-only track it never did (finding 64).
     container.innerHTML = trackList.map((t, i) => {
-      const topLinks = STREAMING_PLATFORMS.slice(0, TOP_PLATFORMS)
-        .map(p => `<a href="${p.url(t.artist, t.track_name)}" target="_blank" rel="noopener" class="platform-btn" title="${escHtml(p.name)}" aria-label="Open on ${escHtml(p.name)}">${p.icon}</a>`)
-        .join('');
+      const topLinks = buildPlatformLinksHtml(t.artist, t.track_name, null, false, mergeExactLinks(t, null));
       return `
         <div class="track-item">
           <div class="track-header">
@@ -7670,6 +8026,7 @@ function renderPublicTracks(trackList) {
           </div>
         </div>`;
     }).join('');
+    container.querySelectorAll('.track-item').forEach((el, i) => { el.tmLinks = mergeExactLinks(trackList[i], null); });
 }
 
 // Art and a 30-second preview, fetched after the list is already on screen so
@@ -7692,8 +8049,10 @@ async function warmAllArtwork() {
       .select('id').eq('user_id', currentUser.id);
     if (!pls || !pls.length) return;
 
+    // duration_ms too: without it the ISRC search guessed by name alone and
+    // took the first take it saw (finding 11).
     const { data: tracks } = await sbClient.from('playlist_tracks')
-      .select('artist,track_name,isrc')
+      .select('artist,track_name,isrc,duration_ms')
       .in('playlist_id', pls.map(p => p.id));
     if (!tracks || !tracks.length) return;
 
@@ -7702,10 +8061,13 @@ async function warmAllArtwork() {
     tracks.forEach(t => seen.set(`${normKey(t.artist)}|${normKey(t.track_name)}`, t));
 
     const { data: cached } = await sbClient.from('track_links')
-      .select('artist,track_name,artwork_url,enrich_missed_at')
+      .select('artist,track_name,artwork_url,enrich_missed_at,isrc')
       .in('artist', [...new Set(tracks.map(t => normKey(t.artist)))]);
     (cached || []).forEach(r => {
       const k = `${r.artist}|${r.track_name}`;
+      const t = seen.get(k);
+      // A row for another recording of the same name does not warm this one.
+      if (t && t.isrc && r.isrc && r.isrc !== t.isrc) return;
       if (r.artwork_url || r.enrich_missed_at) seen.delete(k);
     });
 
@@ -7718,10 +8080,11 @@ async function warmAllArtwork() {
         const t = todo.shift();
         const d = await enrichTrack(t);
         // Nothing is written for a failed lookup. Writing the miss marker here
-        // is what suppressed the retry for everyone else for a month.
-        if (!lookupFailed(d)) {
+        // is what suppressed the retry for everyone else for a month. Nor for a
+        // guessed code: a guess is not evidence for anybody else (finding 37).
+        if (!lookupFailed(d) && !d?.isrcGuessed) {
           await trackLinksCacheSet(t.artist, t.track_name, d && (d.artwork || d.preview)
-            ? { artwork_url: d.artwork || null, preview_url: d.preview || null, enrich_missed_at: null }
+            ? { ...(t.isrc ? { isrc: t.isrc } : {}), artwork_url: d.artwork || null, preview_url: d.preview || null }
             : { enrich_missed_at: new Date().toISOString() });
         }
         done++;
@@ -7738,6 +8101,10 @@ async function warmAllArtwork() {
 
 async function enrichTrackList(container, trackList) {
   if (!container || !trackList.length) return;
+  // The rows these tracks were drawn into, taken now: read after the await
+  // below, a list redrawn in the meantime got the previous list's covers and
+  // links (finding 21). A row that has left the page is skipped.
+  const items = container.querySelectorAll('.track-item');
 
   // Measured on a 35-track playlist: one lookup per track, in series, with a
   // pause between them - 34 requests taking 39 seconds to finish, and the covers
@@ -7748,7 +8115,7 @@ async function enrichTrackList(container, trackList) {
   try {
     const keys = trackList.map(t => normKey(t.artist));
     const { data } = await sbClient.from('track_links')
-      .select('artist,track_name,artwork_url,preview_url,direct_urls,enrich_missed_at')
+      .select('artist,track_name,artwork_url,preview_url,direct_urls,enrich_missed_at,isrc')
       .in('artist', [...new Set(keys)]);
     (data || []).forEach(r => byKey.set(`${r.artist}|${r.track_name}`, r));
   } catch (e) { /* the cache is an optimisation, never a requirement */ }
@@ -7756,14 +8123,13 @@ async function enrichTrackList(container, trackList) {
   // 2. Run the misses with a small concurrency instead of one at a time. Six is
   //    enough to hide the latency and gentle enough for an endpoint that
   //    documents no rate limit.
-  const items = container.querySelectorAll('.track-item');
   const queue = trackList.map((t, i) => ({ t, i }));
   const fresh = [];
   const missed = [];
 
   const paint = (i, data) => {
     const item = items[i];
-    if (!item || !data) return;
+    if (!item || !data || !item.isConnected) return;
     if (data.artwork) {
       const holder = item.querySelector('.track-art');
       if (holder && !holder.querySelector('img')) {
@@ -7784,10 +8150,12 @@ async function enrichTrackList(container, trackList) {
       const linksDiv = item.querySelector('.platform-links');
       if (t && linksDiv) {
         const expandBtn = item.querySelector('.platform-expand');
+        const links = mergeExactLinks(t, data);
+        item.tmLinks = links;
         linksDiv.innerHTML = buildPlatformLinksHtml(
           t.artist, t.track_name, null,
           expandBtn?.dataset.expanded === '1',
-          mergeExactLinks(t, data)
+          links
         );
       }
     }
@@ -7796,7 +8164,12 @@ async function enrichTrackList(container, trackList) {
   async function worker() {
     while (queue.length) {
       const { t, i } = queue.shift();
-      const hit = byKey.get(`${normKey(t.artist)}|${normKey(t.track_name)}`);
+      // The cache is keyed by name, and a name is not a recording: Sinatra cut
+      // Night and Day more than once. A row speaks for this track only when it
+      // names the same ISRC, or when the track has no code to disagree with
+      // (finding 10). Otherwise the track is looked up by its own code.
+      const row = byKey.get(`${normKey(t.artist)}|${normKey(t.track_name)}`);
+      const hit = row && (!t.isrc || row.isrc === t.isrc) ? row : null;
       // Two questions, and they used to share one gate: "does this track have
       // artwork" and "does it have exact links". Every one of these 41 tracks
       // had cached artwork, so the whole body was skipped and the links were
@@ -7844,20 +8217,20 @@ async function enrichTrackList(container, trackList) {
 
   // 3. Write what was learned back, so the next visitor pays nothing. These come
   //    from the platform rather than from a person, so they need no review.
+  //    Only what a platform answered, under the code it answered for: the
+  //    track's own links are its owner's and may be ones the review queue has
+  //    not passed (finding 13), and a guessed code is not evidence for anybody
+  //    else (finding 37).
   if (currentUser) {
     for (const [t, d] of fresh) {
+      if (d.isrcGuessed) continue;
       trackLinksCacheSet(t.artist, t.track_name, {
+        ...(t.isrc ? { isrc: t.isrc } : {}),
         artwork_url: d.artwork || null,
-        // Saved beside the artwork because they came from the same answer, and
-        // because a visitor with no account cannot run the lookup themselves.
-        direct_urls: (d.appleUrl || d.deezerUrl || d.direct)
-          ? { ...(t.direct_urls || {}),
-              ...(d.direct || {}),
-              ...(d.appleUrl ? { appleMusic: d.appleUrl } : {}),
-              ...(d.deezerUrl ? { deezer: d.deezerUrl } : {}) }
-          : (t.direct_urls || null),
+        direct_urls: forEveryone({ ...(d.direct || {}),
+                       ...(d.appleUrl ? { appleMusic: d.appleUrl } : {}),
+                       ...(d.deezerUrl ? { deezer: d.deezerUrl } : {}) }),
         preview_url: d.preview || null,
-        enrich_missed_at: null,
       });
     }
     for (const t of missed) {
@@ -7881,15 +8254,18 @@ async function enrichTrackList(container, trackList) {
 // refusal is expected rather than a fault and is counted, not thrown.
 async function backfillIsrcs(trackList) {
   if (!currentUser) return;
-  const todo = trackList.filter(t => t.id && !t.isrc);
+  // Only tracks with a duration: the code is checked against it, and a track
+  // without one (a typed list) cannot be told from another take.
+  const todo = trackList.filter(t => t.id && !t.isrc && t.duration_ms);
   if (!todo.length) return;
 
-  let found = 0, written = 0, refused = 0;
+  let found = 0, written = 0, refused = 0, unasked = 0;
   const queue = [...todo];
   const worker = async () => {
     while (queue.length) {
       const t = queue.shift();
       const isrc = await discoverIsrc(t.artist, t.track_name, t.duration_ms);
+      if (lookupFailed(isrc)) { unasked++; continue; }
       if (!isrc) continue;
       found++;
       t.isrc = isrc;
@@ -7905,7 +8281,10 @@ async function backfillIsrcs(trackList) {
   // were indistinguishable for two rounds - on a phone there is no console at
   // all, and the owner is the only one this ever runs for.
   console.warn(`[tunemail] isrc backfill: ${written} written, ${refused} refused, ${found} found of ${todo.length} without a code`);
+  // "Not found" only for what was actually asked: a throttled lookup is not an
+  // answer, and saying "no exact link" for it was false (finding 17).
   if (written) showToast(`Found exact links for ${written} track${written === 1 ? '' : 's'}`);
+  else if (unasked) showToast(`Could not check ${unasked} track${unasked === 1 ? '' : 's'} just now. Open the playlist again later.`);
   else if (todo.length) showToast(`No exact link found for ${todo.length} track${todo.length === 1 ? '' : 's'}`);
 }
 
@@ -7913,9 +8292,17 @@ async function backfillIsrcs(trackList) {
 let publicAudio = null;
 let publicPlayingBtn = null;
 
+// Previews play only from the platforms' own audio hosts. The URL can come from
+// the shared cache, which anybody could write before migration 014, and
+// nothing here checked where it pointed (finding 98).
+const PREVIEW_HOST = /(^|\.)(itunes\.apple\.com|mzstatic\.com|dzcdn\.net)$/;
+
 function togglePreview(btn) {
   const url = btn.dataset.preview;
   if (!url) return;
+  let host = '';
+  try { const u = new URL(url); if (u.protocol === 'https:') host = u.hostname; } catch { /* not a URL */ }
+  if (!PREVIEW_HOST.test(host)) return;
   if (publicPlayingBtn === btn && publicAudio && !publicAudio.paused) {
     publicAudio.pause();
     btn.classList.remove('playing');
@@ -7924,43 +8311,86 @@ function togglePreview(btn) {
   }
   if (publicAudio) { publicAudio.pause(); }
   if (publicPlayingBtn) publicPlayingBtn.classList.remove('playing');
-  publicAudio = new Audio(url);
-  publicAudio.play().catch(() => {});
-  publicAudio.onended = () => { btn.classList.remove('playing'); publicPlayingBtn = null; };
+  const audio = publicAudio = new Audio(url);
+  // A preview that will not play says so and lets go of the button. It used to
+  // swallow the error and stay "playing" in silence - every Deezer preview
+  // older than fifteen minutes did exactly that (finding 16).
+  const stop = (say) => {
+    if (publicAudio !== audio) return;
+    btn.classList.remove('playing');
+    publicPlayingBtn = null;
+    if (say) showToast('This preview is not available');
+  };
+  audio.play().catch(() => stop(true));
+  audio.onerror = () => stop(true);
+  audio.onended = () => stop(false);
   btn.classList.add('playing');
   publicPlayingBtn = btn;
 }
 
 // ── Public playlist: button handlers ─────────────────────────────────
+// The share address, not this page's: tunemail.app/?p= unfolds in a messenger
+// into the static index card with no name and no note, and carried whatever
+// tracking parameters the visitor arrived with (finding 68).
 document.getElementById('btn-public-copy').addEventListener('click', () => {
-  copyToClipboard(window.location.href);
+  const slug = safeSlug(new URLSearchParams(location.search).get('p'));
+  copyToClipboard(slug ? shareUrl(slug) : window.location.origin + window.location.pathname);
 });
+// Every one of these went to "/", and since the door opened on 3 Nov a visitor
+// with no session lands on Search as a guest there: no form, nothing saved,
+// nothing said (findings 61, 1). They now name the form they want, and the
+// start-up opens it (see authFromUrl).
+const goToAuth = (form) => { window.location.href = `${window.location.pathname}?auth=${form}`; };
 const _pubSignin = document.getElementById('link-public-signin');
-if (_pubSignin) _pubSignin.addEventListener('click', () => {
-  window.location.href = window.location.pathname;
-});
-document.getElementById('btn-public-create').addEventListener('click', () => {
-  window.location.href = window.location.pathname;
-});
+if (_pubSignin) _pubSignin.addEventListener('click', () => goToAuth('signin'));
+document.getElementById('btn-public-create').addEventListener('click', () => goToAuth('signup'));
 const _pubSave = document.getElementById('btn-public-save');
 if (_pubSave) _pubSave.addEventListener('click', () => {
-  // The button used to promise a result it never delivered: it dropped the slug
-  // and left people on a sign-in screen with nothing saved. Remember which
-  // playlist was being offered, so it can be copied once there is an account to
-  // copy it into.
+  // Remember which playlist was being offered, so it can be copied once there
+  // is an account to copy it into.
   const slug = new URLSearchParams(location.search).get('p');
-  if (slug) {
-    try { localStorage.setItem('tunemail_pending_copy', slug); } catch (e) {}
-  }
-  window.location.href = window.location.pathname;
+  if (slug) setPendingCopy(slug);
+  goToAuth('signup');
 });
+
+// The parked playlist carries its time. A visitor who tapped Save and walked
+// away used to leave it waiting for whoever signed in next on this device;
+// after a day it is no longer anybody's intention (finding 1).
+const PENDING_COPY_KEY = 'tunemail_pending_copy';
+const PENDING_COPY_TTL = 24 * 3600 * 1000;
+function setPendingCopy(slug) {
+  try { localStorage.setItem(PENDING_COPY_KEY, JSON.stringify({ slug, at: Date.now() })); } catch (e) {}
+}
+function getPendingCopy() {
+  try {
+    const v = JSON.parse(localStorage.getItem(PENDING_COPY_KEY) || 'null');
+    if (v && typeof v.slug === 'string' && Date.now() - (v.at || 0) < PENDING_COPY_TTL) return v.slug;
+    localStorage.removeItem(PENDING_COPY_KEY);
+  } catch (e) { try { localStorage.removeItem(PENDING_COPY_KEY); } catch (_) {} }
+  return null;
+}
+
+// ?auth=signin or ?auth=signup from the buttons above. Guest mode stays the
+// floor underneath, so "Back to Tunemail" on the form still lands somewhere.
+function authFromUrl() {
+  const form = new URLSearchParams(location.search).get('auth');
+  if (form !== 'signin' && form !== 'signup') return false;
+  window.history.replaceState({}, '', window.location.pathname);
+  enterGuestMode('search');
+  const saving = !!getPendingCopy();
+  document.querySelectorAll('[data-auth-note]').forEach(el => {
+    el.textContent = saving ? 'The playlist you were looking at is saved to your account as soon as you are in.' : '';
+    el.hidden = !saving;
+  });
+  showScreen(form);
+  return true;
+}
 
 // Runs after sign-in. Copies the playlist the visitor arrived on into their own
 // account - artist, title and ISRC, so the copy is platform-neutral rather than
 // a link back to somebody else's service.
 async function claimPendingPlaylist() {
-  let slug = null;
-  try { slug = localStorage.getItem('tunemail_pending_copy'); } catch (e) { return; }
+  const slug = getPendingCopy();
   if (!slug || !currentUser) return;
 
   // The slug is NOT dropped here any more. This runs right after someone
@@ -7970,21 +8400,29 @@ async function claimPendingPlaylist() {
   // gone so trying again was impossible. Now it survives until the copy works.
   const done = () => { try { localStorage.removeItem('tunemail_pending_copy'); } catch (e) {} };
 
+  // Failed requests are failures, not answers: read as "no longer shared" and
+  // "no tracks", they dropped the parked playlist on a network blink
+  // (finding 63). And the copy is made whole or not at all: a playlist created
+  // whose tracks then failed stayed half-empty, and the next start made
+  // another one (finding 67).
+  let made = null;
   try {
-    const { data: src } = await sbClient
+    const { data: src, error: srcErr } = await sbClient
       .from('music_playlists')
       .select('id,name,description,is_public')
       .eq('public_slug', slug).eq('is_public', true).maybeSingle();
+    if (srcErr) throw srcErr;
     if (!src) {
       done();
       showToast('That playlist is no longer shared');
       return;
     }
 
-    const { data: srcTracks } = await sbClient
+    const { data: srcTracks, error: trErr } = await sbClient
       .from('playlist_tracks')
       .select('artist,track_name,album,duration_ms,spotify_uri,isrc,genre,position')
       .eq('playlist_id', src.id).order('position');
+    if (trErr) throw trErr;
     if (!srcTracks || !srcTracks.length) {
       done();
       showToast(`"${src.name}" has no tracks to save`);
@@ -8007,6 +8445,7 @@ async function claimPendingPlaylist() {
       console.warn('claim playlist:', error?.message);
       return;
     }
+    made = pl;
 
     const rows = srcTracks.map((t, i) => ({
       playlist_id: pl.id,
@@ -8030,10 +8469,9 @@ async function claimPendingPlaylist() {
     await loadPlaylists();
     showToast(`Saved "${src.name}" to your playlists`);
   } catch (e) {
-    // The tracks failed after the playlist was made, so there is now a
-    // half-empty playlist with the right name. Saying so beats silence, and the
-    // slug stays for another attempt.
-    showToast('Saved it only partly - try again from the link');
+    // Undone rather than left half-made; the slug stays for the next attempt.
+    if (made) await sbClient.from('music_playlists').delete().eq('id', made.id);
+    showToast('Could not save it just now - it will be tried again next time');
     console.warn('claim playlist:', e.message);
   }
 }
@@ -8050,7 +8488,7 @@ async function loadUserProfile(username) {
     const { data: profile, error: profErr } = await sbClient
       .from('profiles')
       .select('*')
-      .eq('username', username)
+      .eq('username', String(username).toLowerCase())   // saved lower-cased (finding 73)
       .maybeSingle();
 
     if (profErr || !profile) {
@@ -8118,13 +8556,9 @@ async function loadUserProfile(username) {
 }
 
 const _profSignin = document.getElementById('link-profile-signin');
-if (_profSignin) _profSignin.addEventListener('click', () => {
-  window.location.href = window.location.pathname;
-});
+if (_profSignin) _profSignin.addEventListener('click', () => goToAuth('signin'));
 const _profCreate = document.getElementById('btn-profile-create');
-if (_profCreate) _profCreate.addEventListener('click', () => {
-  window.location.href = window.location.pathname;
-});
+if (_profCreate) _profCreate.addEventListener('click', () => goToAuth('signup'));
 
 // Pressing Sign In does not sign anyone in by itself: signInWithPassword sets
 // the session and the TRANSITION is done by this listener. So any path through
@@ -8154,7 +8588,18 @@ function attachAuthListener() {
   sbClient.auth.onAuthStateChange(async (event, session) => {
     // Skip if we're handling Spotify callback — it manages its own flow
     if (new URLSearchParams(window.location.search).get('state') === 'spotify_import') return;
-    if (event === 'SIGNED_IN' && session && !currentUser) {
+    // Another account signed in, in another tab or from an email link: the
+    // session in shared storage is no longer the person this page shows, so
+    // every request would go out as them (finding 2). Start again as them.
+    if (session && currentUser && session.user?.id !== currentUser.id) {
+      showToast('Signed in as another account in another tab. Reloading.');
+      setTimeout(() => location.reload(), 800);
+      return;
+    }
+    // TOKEN_REFRESHED too: started offline with an expired token, getSession()
+    // gave nothing and the app came up as a guest; when the network came back
+    // the token was refreshed and nobody noticed (finding 5).
+    if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session && !currentUser) {
       // A recovery session announces itself as a sign-in. Letting that through
       // is the same hole by another door.
       if (recoveryPending()) { showScreen('reset'); return; }
@@ -8249,7 +8694,12 @@ function attachAuthListener() {
       await handleSpotifyCallback(spotifyCode);
     } else {
       // Same trap as the refused-link branch above: this shows the sign-in form
-      // and returns, so without the listener the button would do nothing.
+      // and returns, so without the listener the button would do nothing. The
+      // address is cleared too: the listener ignores every event while
+      // state=spotify_import is in it, so a correct password left Sign In on
+      // "..." for good (finding 7). The Spotify code is single use anyway.
+      window.history.replaceState({}, '', window.location.pathname);
+      endBoot();
       showScreen('signin');
       attachAuthListener();
     }
@@ -8338,7 +8788,7 @@ function attachAuthListener() {
     else await onSignedIn(session.user);
   } else {
     clearRecovery();
-    enterGuestMode('search');
+    if (!authFromUrl()) enterGuestMode('search');
   }
 
   attachAuthListener();
@@ -8368,11 +8818,12 @@ function attachAuthListener() {
     const hadController = !!navigator.serviceWorker.controller;
 
     let reloading = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (reloading) return;      // controllerchange can fire twice; a loop here
-      if (!hadController) return; // first visit: nothing was replaced
-      reloading = true;
-
+    // A new worker taking over does not mean this page is old: network-first
+    // already served the new page, and the toast then offered a "new version"
+    // the person was running, and reloaded it from under them on the next
+    // switch to another app (finding 4). The new worker is asked which build it
+    // serves, and the offer is made only when that differs from this page's.
+    function offerReload() {
       // And do not reload out from under somebody who is using the app.
       //
       // The update check runs on every foreground, which on a phone is many
@@ -8381,7 +8832,6 @@ function attachAuthListener() {
       // change nobody asked for yet. Offered instead, and taken immediately only
       // when the page is hidden - nothing is being typed into a hidden page.
       if (document.visibilityState === 'hidden') { window.location.reload(); return; }
-
       if (typeof showToast === 'function') {
         showToast('A new version is ready', 10000, {
           label: 'Reload',
@@ -8393,6 +8843,29 @@ function attachAuthListener() {
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') window.location.reload();
       }, { once: true });
+    }
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (reloading) return;      // controllerchange can fire twice; a loop here
+      if (!hadController) return; // first visit: nothing was replaced
+      reloading = true;
+      let answered = false;
+      const onMsg = (e) => {
+        const build = e.data?.swBuild;
+        if (!build) return;
+        answered = true;
+        navigator.serviceWorker.removeEventListener('message', onMsg);
+        if (build !== APP_BUILD) offerReload();
+        else reloading = false;
+      };
+      navigator.serviceWorker.addEventListener('message', onMsg);
+      navigator.serviceWorker.controller?.postMessage('version');
+      // A worker too old to answer is a different build by definition.
+      setTimeout(() => {
+        if (answered) return;
+        navigator.serviceWorker.removeEventListener('message', onMsg);
+        offerReload();
+      }, 2000);
     });
 
     window.addEventListener('load', () => {
