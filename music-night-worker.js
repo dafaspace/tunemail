@@ -263,9 +263,13 @@ async function appToken(kind, env) {
 }
 
 async function lookupByIsrc(kind, isrc, env, ctx, debugKey) {
+  // An error is never cached. Tidal answers 429 to a page asking for forty
+  // tracks at once (measured 1 Dec on JAZZ), and with max-age=86400 on the 502
+  // the browser kept "no Tidal link" for those tracks for a day (finding 93's
+  // class, fixed for Deezer only).
   const j = (data, status = 200) => new Response(JSON.stringify(data), {
     status,
-    headers: { ...cors(), "Content-Type": "application/json", "Cache-Control": "public, max-age=86400" },
+    headers: { ...cors(), "Content-Type": "application/json", "Cache-Control": status >= 400 ? "no-store" : "public, max-age=86400" },
   });
 
   if (!/^[A-Z0-9]{12}$/i.test(isrc)) return j({ error: "bad isrc" }, 400);
@@ -411,9 +415,10 @@ async function sb(path, ttl = 300) {
 // limits count per token rather than per address. An authenticated API is safe
 // to call from shared infrastructure; an anonymous one is not.
 async function resolveIsrc(isrc, env, ctx) {
+  // An error is never cached (see lookupByIsrc).
   const j = (data, status = 200) => new Response(JSON.stringify(data), {
     status,
-    headers: { ...cors(), "Content-Type": "application/json", "Cache-Control": "public, max-age=86400" },
+    headers: { ...cors(), "Content-Type": "application/json", "Cache-Control": status >= 400 ? "no-store" : "public, max-age=86400" },
   });
 
   if (!/^[A-Z0-9]{12}$/i.test(isrc)) return j({ error: "bad isrc" }, 400);
@@ -473,9 +478,10 @@ async function resolveIsrc(isrc, env, ctx) {
 // answer, the recording a person picks needs no guessing by duration.
 // Shaped like an iTunes result, so the page reads both the same way.
 async function appleSearch(term, env, ctx) {
+  // An error is never cached (see lookupByIsrc).
   const j = (data, status = 200) => new Response(JSON.stringify(data), {
     status,
-    headers: { ...cors(), "Content-Type": "application/json", "Cache-Control": "public, max-age=86400" },
+    headers: { ...cors(), "Content-Type": "application/json", "Cache-Control": status >= 400 ? "no-store" : "public, max-age=86400" },
   });
 
   term = String(term || "").slice(0, 200).trim();
