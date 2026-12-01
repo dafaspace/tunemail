@@ -50,23 +50,29 @@ const log = (line) => {
 };
 
 // MusicBrainz asks for one request a second, and answers "busy" often enough
-// that a busy answer is waited out rather than treated as a result.
+// that a busy answer is waited out rather than treated as a result. The first
+// run on 1 Dec gave up after eight busy answers in a row (2.5 minutes), so the
+// wait now goes on for up to half an hour per request. Waiting changes no draw:
+// the random numbers depend on the seed alone.
 let last = 0;
 async function get(url) {
-  for (let attempt = 0; attempt < 8; attempt++) {
-    const wait = last + 1100 - Date.now();
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const wait = last + 1500 - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     last = Date.now();
-    const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
-    const text = await res.text();
-    if (res.status === 503 || text.includes('currently busy')) {
-      await new Promise((r) => setTimeout(r, 4000 * (attempt + 1)));
+    let res, text;
+    try {
+      res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
+      text = await res.text();
+    } catch { res = { status: 0 }; text = ''; }
+    if (res.status === 0 || res.status === 503 || text.includes('currently busy')) {
+      await new Promise((r) => setTimeout(r, Math.min(60000, 5000 * (attempt + 1))));
       continue;
     }
     if (!res.ok) throw new Error(`${res.status} ${url}\n${text.slice(0, 200)}`);
     return JSON.parse(text);
   }
-  throw new Error(`still busy after 8 tries: ${url}`);
+  throw new Error(`still busy after 40 tries: ${url}`);
 }
 
 const search = (entity, query, offset) =>
@@ -178,7 +184,8 @@ async function drawControls(g) {
   }
 }
 
-writeFileSync(new URL('draws.log', OUT), '');
+// The log is appended, never cleared: a run that stopped part-way stays on
+// record, and the next run from the same seed repeats its draws exactly.
 log(`START seed=${SEED} prng=mulberry32 protocol=docs/bench/PROTOCOL.md`);
 for (const g of GROUPS) {
   if (g.listenbrainz) await drawControls(g);

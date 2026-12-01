@@ -1,0 +1,9 @@
+2026-12-01T16:07:43.067Z START seed=20261201 prng=mulberry32 protocol=docs/bench/PROTOCOL.md
+2026-12-01T16:07:43.676Z GROUP remaster count=2320 prefix_len=2 M=39 query=comment:remaster* AND isrc:* AND NOT video:true AND NOT secondarytype:"spoken word" AND NOT secondarytype:interview AND NOT secondarytype:audiobook AND NOT secondarytype:"audio drama"
+2026-12-01T16:07:45.568Z   draw prefix=43 i=4 slice=9 430c456e-ea4f-4d09-be09-9ae2de7834c5 KEPT 1/20 Garz - J’ai des absences
+2026-12-01T16:07:51.629Z   draw prefix=c7 i=5 slice=6 c78bcc3e-e0ee-4b04-8537-9ba414dae9c7 KEPT 2/20 Mark Oliver Spengler - Dark Angel
+2026-12-01T16:08:34.174Z   draw prefix=fa i=0 slice=11 fa8cc6c6-e158-4246-92ab-f07edda751b4 KEPT 3/20 Tom Cochrane - Mad Mad World
+2026-12-01T16:08:47.835Z   draw prefix=1e i=25 slice=4 REDRAW past end
+2026-12-01T16:08:48.792Z   draw prefix=c8 i=15 slice=9 REDRAW past end
+2026-12-01T16:08:50.694Z   draw prefix=1c i=2 slice=8 1c260d43-702c-44fc-9d18-74f5642c2fe0 KEPT 4/20 CoLD SToRAGE - Xylem
+2026-12-01T16:11:42Z RUN 1 STOPPED: MusicBrainz answered busy 8 times in a row; restarted from the same seed after the change in commit below
