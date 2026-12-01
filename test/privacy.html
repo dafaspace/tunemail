@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tunemail Privacy Policy - what data is collected, which services touch it, and how to delete it.">
+  <meta name="theme-color" content="#0d0d1a">
+  <link rel="icon" href="../icons/favicon-32.png" sizes="32x32">
+  <title>Privacy Policy - Tunemail</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d0d1a;
+      --text: #e8e8ee;
+      --muted: #9a9aa6;
+      --accent: #b69bff;
+      --border: rgba(255,255,255,0.08);
+      --card: rgba(255,255,255,0.025);
+    }
+    html, body {
+      background: var(--bg); color: var(--text);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 16px; line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    body { min-height: 100vh; display: flex; justify-content: center; padding: 56px 24px 80px; }
+    main { width: 100%; max-width: 720px; }
+    .nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; font-size: 14px; }
+    .nav a { color: var(--muted); text-decoration: none; display: inline-block; padding: 10px 0; }
+    .nav a:hover { color: var(--text); }
+    .nav .logo { color: var(--text); font-weight: 700; letter-spacing: .02em; }
+    .nav .logo span { color: #7c3aed; }
+    h1 { font-size: 28px; line-height: 1.25; margin-bottom: 6px; }
+    .updated { color: var(--muted); font-size: 13.5px; margin-bottom: 36px; }
+    h2 { font-size: 19px; margin: 34px 0 10px; }
+    p, li { color: #c9c7d4; font-size: 15.5px; }
+    p + p { margin-top: 10px; }
+    ul { margin: 10px 0 0 20px; }
+    li { margin-bottom: 8px; }
+    strong { color: var(--text); }
+    a { color: var(--accent); }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px 20px; margin-top: 14px;
+    }
+    .foot { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13.5px; }
+  </style>
+</head>
+<body>
+<main>
+  <nav class="nav">
+    <a class="logo" href="./"><span>Tune</span>mail</a>
+    <a href="./">Back to the app</a>
+  </nav>
+
+  <h1>Privacy Policy</h1>
+  <p class="updated">Last updated: 9 November 2026</p>
+
+  <p>Tunemail lets you send someone music so it opens in whatever streaming
+  service they already use. It is built and run by one person, Daniel Fainberg
+  (dafaspace). This page says plainly what data exists, where it goes, and how
+  to remove it. There is no advertising, no analytics, and no sale of data of
+  any kind.</p>
+
+  <h2>What you can do without an account</h2>
+  <p>Opening a shared playlist page and playing 30-second previews require no
+  account and create no records about you. Guest browsing inside the app
+  stores nothing anywhere. To limit abuse, the address your request comes from
+  is counted for a minute or an hour (how many lookups, how many messages) and
+  then forgotten; it is not stored with anything else.</p>
+  <p>A shared page can show a Spotify, Apple Music, Deezer or SoundCloud
+  player. It does not load until you tap it; once it does, that service sees
+  your visit as on its own site, under its own policy.</p>
+
+  <h2>What is collected when you create an account</h2>
+  <ul>
+    <li><strong>Email address and password.</strong> Used only to sign you in.
+    Passwords are stored hashed by Supabase; nobody can read them.</li>
+    <li><strong>Display name, and a username if you choose one.</strong> Shown
+    on playlists you make public, in the form "shared by ...".</li>
+    <li><strong>Your playlists and tracks.</strong> Artist names, track titles,
+    albums, durations, and links. Private playlists are visible only to you,
+    enforced at the database level. Public ones are visible to anyone holding
+    the link, and are not listed anywhere. Sharing a single track makes a
+    one-track public playlist of the same kind.</li>
+    <li><strong>Songs you identify</strong> (App Store and Google Play versions).
+    When you are signed in, each song you identify is saved to a private
+    playlist called Heard, with an Undo right after; you can delete any of them
+    later.</li>
+    <li><strong>Feedback you send.</strong> The message, your display name, and
+    your email, so a reply can reach you inside the app, plus the app version
+    and your browser's own description of itself (the user agent), which says
+    which device and browser a bug happened on. If you attach a screenshot it is
+    stored in a private bucket that only you and the developer can read, and
+    deleting the message deletes the picture with it. Without an account you
+    can still send a message: then the text, the app version and the user agent
+    are kept, with an email address only if you choose to give one, used for
+    nothing but answering you. Messages are kept until you delete them, or
+    delete your account, which deletes them all.</li>
+    <li><strong>Link corrections you submit.</strong> If you suggest a direct
+    link for a track, the suggestion is stored with your account id for review.</li>
+  </ul>
+
+  <h2>Services that touch data, and what each one sees</h2>
+  <div class="card">
+    <ul>
+      <li><strong>Supabase</strong> (hosting of the database and sign-in) holds
+      everything listed above. Servers currently in the ap-northeast-1 region.</li>
+      <li><strong>GitHub Pages</strong> serves the app itself and keeps ordinary
+      web server logs, including IP addresses, under GitHub's own policy.</li>
+      <li><strong>Cloudflare Workers</strong> render shared link cards, relay
+      feedback, and resolve track codes. Requests pass through; the only thing
+      kept is the short-lived request count described above.</li>
+      <li><strong>Apple (iTunes Search and Apple Music API)</strong> receives
+      artist and track names, or track codes, to fetch artwork, previews and
+      exact links. Your browser asks iTunes Search itself, so Apple sees your
+      address as for any website; the Apple Music API is asked by the worker.</li>
+      <li><strong>Deezer, Spotify, Tidal and Bandcamp</strong> are asked by the
+      worker, with track codes or artist and track names, to find the same
+      recording there. They see the worker, never you.</li>
+      <li><strong>MusicBrainz</strong> suggests artists and titles as you type
+      them on the Search tab. Your browser sends what you type to
+      musicbrainz.org, which sees your address as for any website.</li>
+      <li><strong>Spotify sign-in</strong> happens only if you connect Spotify to
+      import your playlists. You sign in on Spotify's own page; Tunemail
+      receives a temporary read-only token and the contents of the playlists you
+      pick, and never sees your Spotify password.</li>
+      <li><strong>Apple Music library</strong> (App Store version): only if you
+      allow it when asked, to add a song to your own library. Tunemail does not
+      read or store your library.</li>
+      <li><strong>Telegram</strong> delivers feedback messages to the developer
+      personally: your display name and the message text, or for a message sent
+      without an account, the text and the email you gave, if any. A screenshot
+      is not sent: the message carries a private link to it that works for 30
+      days, and the link preview is switched off so Telegram does not fetch the
+      picture. Deleting a message in the app does not remove the copy already
+      delivered to that chat.</li>
+    </ul>
+  </div>
+  <p>Streaming links on playlist pages lead to the platforms themselves
+  (Spotify, Apple Music, YouTube Music, Bandcamp and others). Once you tap one,
+  that platform's own privacy policy applies.</p>
+
+  <h2>The microphone, and identifying a song</h2>
+  <p>In the App Store and Google Play versions only, Tunemail can listen to the
+  music around you to work out what is playing. Nothing happens until you tap
+  the listen button, and your phone will ask for permission the first time.</p>
+  <p><strong>The recording never leaves your device.</strong> Identification uses
+  Apple's ShazamKit, which turns the sound into a short mathematical signature on
+  the phone itself and sends only that signature. The audio is not uploaded, not
+  stored, and not sent to us. We never receive it and never receive the
+  signature either.</p>
+  <p>What comes back is the name of the recording. When you are signed in, it
+  is saved to your private Heard playlist (Undo removes it at once). When you
+  are not, nothing is kept.</p>
+  <p>The browser version does not have this feature and never asks for the
+  microphone.</p>
+
+  <h2>Deleting your data</h2>
+  <p>Open your account (the avatar in the top bar) and choose
+  <strong>Delete my account</strong>. This permanently removes your account,
+  your profile, and every playlist and track you created. Shared links to your
+  playlists stop working. This happens immediately and cannot be undone.</p>
+  <p>Anonymous data that never belonged to a person, such as cached album
+  artwork for recordings, is not tied to any account and is not affected.</p>
+
+  <h2>What is deliberately not here</h2>
+  <ul>
+    <li>No analytics or tracking scripts of any kind.</li>
+    <li>No advertising and no advertising identifiers.</li>
+    <li>No selling, renting, or sharing of personal data with anyone.</li>
+    <li>No cookies beyond the session that keeps you signed in.</li>
+  </ul>
+
+  <h2>Changes and contact</h2>
+  <p>If this policy changes, the date above changes with it. Questions and
+  requests: <a href="mailto:feedback@dafaspace.com">feedback@dafaspace.com</a>.</p>
+
+  <p class="foot">Tunemail is developed by dafaspace.
+  <a href="https://tunemail.app">tunemail.app</a></p>
+</main>
+</body>
+</html>
