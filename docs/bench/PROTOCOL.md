@@ -140,3 +140,16 @@ is worse than song.link, the app stops promising accuracy.
 
 This file, `sample.csv`, `draws.log`, the raw answers of every contestant as fetched, with time,
 the grading sheet, and the listening verdicts.
+
+## 9. Amendments after the protocol was committed
+
+Each change is dated, with its reason; nothing above is edited in place.
+
+1. **1 Dec 2026, song.link by hand** (Dafa, answer "1 Б"). Its terms could not be read (the
+   terms link answers 404), so its answers are taken by hand, not by a program: on the run day
+   Dafa opens song.link for each arm-L Spotify link and copies the links it shows into a local
+   form, which stores them with the time. Closes 7.1.
+2. **1 Dec 2026, sampler waits out busy answers.** Run 1 stopped after four draws when
+   MusicBrainz answered "busy" eight times in a row. The retry loop was lengthened and the log
+   made append-only (commit 6e27700); run 2 starts from the same seed, so its draws repeat run 1's
+   exactly. Both runs are in `draws.log`.
