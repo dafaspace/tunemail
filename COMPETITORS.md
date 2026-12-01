@@ -24,6 +24,16 @@
 плейлистов** (V: developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide).
 Отсюда: платный перенос плейлистов для Tunemail отменён.
 
+**SLOWLY продаёт оформление марок** (добавлено 10 ноя по разбору _HQ,
+`_HQ/COLLECTING-2026-11/agent1-competitors.md`, «Почтовая метафора вне кино»).
+Это переписка с медленной доставкой писем, где марки коллекционируют («Collect
+Over 2,000 Unique Stamps»). Цены: монеты от $0.99 (50) до $11.99 (800), Slowly
+Plus $7.99, $8.99, $42.99; 11K оценок, 4.7 (V: apps.apple.com/us/app/id1199811908).
+Магазин марок открылся в декабре 2018 и стал **первым источником дохода**, Plus
+появился в марте 2020. Пользователей 1 млн в январе 2019 и 5 млн в 2021. Выручка не
+опубликована (C: пост разработчика, buymeacoffee.com/slowly/happy-6th-anniversary).
+Здесь один проход и один агент, а не два независимых источника, как в остальном файле.
+
 Разбор 196 отзывов на 1-2 звезды (SongShift, FreeYourMusic, Virals):
 сбои 74, пейволл 69, недостающие треки 27, **не та запись 10 (5%)**, прочее 16.
 
@@ -92,3 +102,29 @@ Feature.fm это уже делают. Отличие есть **только д
 | SoundCloud | Artist $3.25, Artist Pro $8.25/мес (V) | загрузки, embed, статистика |
 
 Неизданная музыка, загрузки и приватные ссылки - не Tunemail, а Underpicture.
+
+## 5. Игры «угадай год» в духе Hitster (разбор _HQ, 10 ноя 2026)
+
+Источник: `_HQ/COLLECTING-2026-11/agent3-cross-portfolio.md`, 2.1, T3. Один проход и один
+агент, а не два независимых источника, как в разделах 1-4. Кандидат в PLAN.md, «Записано,
+не решено».
+
+- **Спрос.** Подсказки Google 10 ноя: «hitster online free», «hitster online without
+  cards», «hitster online alternative», «guess the year song game» (V).
+- **Сама игра.** Hitster: по данным компании больше 8 млн проданных единиц
+  (toysnplaythings.media), самая продаваемая игра в Нидерландах в 2023 и 2024 по NPD
+  (peopleofplay.com) (C).
+- **Место занято** (?, по выдаче поиска, вживую не открывалось):
+  - Musiqal;
+  - musictimeliner (Show HN, hn.svelte.dev/item/45471798);
+  - Hitify (hitify-prod.pages.dev/en/guess-the-year-music-game);
+  - ChronoHits в App Store (id6738845680).
+- **Звук.** В архивной документации iTunes Search API сказано, что превью можно использовать
+  «only to promote store content and not for entertainment purposes», и рядом нужен значок
+  магазина (V для архивной страницы,
+  developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/).
+  Действуют ли эти условия сейчас, не проверено (?). Игра на превью и есть развлечение, а без
+  звука это уже не Hitster.
+- **Данные.** Год записи и год ремастера расходятся, поэтому в сравнении точности есть
+  отдельная группа из 20 ремастеров. В игре неверный год читается как неверный ответ.
+  Wikitrivia на Wikidata ловила ровно это, например «Puma основана в году 0» (C, Wikipedia).
