@@ -122,6 +122,21 @@ The checklist from the portfolio's "Ship it, and do not regret it":
   by hand behind an Apple login and expected to need a developer token minted
   server-side. Unverified. There is also no Java on this machine, so no Android
   build can be made here at all yet.
+- **The Spotify app's owner account must keep Premium** (found by Cinemail with
+  Dafa, 1 Dec 2026; the cost line is in `_HQ/COSTS.md`). It is on Premium
+  Student, which lasts at most one more year, and its login is a student address
+  Dafa will lose. Spotify's February 2026 rule keeps a development-mode app
+  working only while its owner has Premium. If that rule also stops the
+  client-credentials calls (not verified), two things go, not one:
+  - exact Spotify links by ISRC fall back to a search;
+  - a pasted Spotify link loses its ISRC (`/link` reads it from
+    `/v1/tracks/{id}`), and that is the most common way in.
+
+  Apple Music, Deezer and Tidal are separate and stay. To do:
+  1. move the account's login to a permanent address now;
+  2. switch to paid Premium before the student plan ends.
+
+  End date `?`, from Dafa.
 - **YouTube links are searches.** No credential, and the free quota (10,000
   units a day, 100 per search) is about a hundred tracks a day for the whole
   app. Left as a search on purpose.
