@@ -136,7 +136,10 @@ The checklist from the portfolio's "Ship it, and do not regret it":
   1. move the account's login to a permanent address now;
   2. switch to paid Premium before the student plan ends.
 
-  End date `?`, from Dafa.
+  Decided by Dafa on 1 Dec: the app moves now to his old ordinary Spotify account
+  with paid Premium, as a new app with the same redirect URIs; the student
+  plan's end date no longer matters. The old app is deleted only after the new
+  keys pass the ISRC link check and his Spotify sign-in.
 - **YouTube links are searches.** No credential, and the free quota (10,000
   units a day, 100 per search) is about a hundred tracks a day for the whole
   app. Left as a search on purpose.
