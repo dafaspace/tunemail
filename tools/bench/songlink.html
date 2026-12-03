@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>song.link вручную</title>
+<style>
+  html { -webkit-tap-highlight-color: transparent; }
+  button, canvas { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  :root {
+    --bg: #faf9fc; --card: #fff; --ink: #1c1a22; --muted: #6b6676; --line: #e4e0ea;
+    --accent: #7c3aed; --accent-ink: #fff; --ok: #15803d; --none: #b45309;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #121016; --card: #1c1a22; --ink: #eeeaf3; --muted: #a39dad; --line: #2f2b37; --accent: #a78bfa; --accent-ink: #121016; --ok: #4ade80; --none: #fbbf24; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  button {
+    display: inline-flex; align-items: center; justify-content: center;
+    font: inherit; line-height: 1; padding: .7em 1.1em; min-height: 44px;
+    border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    cursor: pointer; -webkit-appearance: none; appearance: none; text-box: trim-both cap alphabetic;
+  }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  button:active:not(:disabled) { transform: scale(.97); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 18px; }
+  .num { color: var(--muted); font-size: 13px; }
+  .title { font-size: 19px; font-weight: 600; margin: 4px 0 2px; overflow-wrap: anywhere; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+  .alt { color: var(--muted); font-size: 13px; }
+  .alt a { color: inherit; }
+  ol.steps { margin: 14px 0 0; padding-inline-start: 20px; color: var(--muted); }
+  .paste { margin-top: 14px; border: 2px dashed var(--line); border-radius: 12px; padding: 14px; min-height: 64px; color: var(--muted); outline: none; }
+  .paste:focus { border-color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+  td { padding: 6px 8px; border-top: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+  td:first-child { white-space: nowrap; color: var(--muted); width: 1%; }
+  .scored td:first-child { color: var(--ink); font-weight: 600; }
+  textarea { width: 100%; margin-top: 10px; font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); min-height: 40px; }
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; }
+  .item { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); cursor: pointer; min-height: 44px; font-size: 13px; }
+  .item.current { border-color: var(--accent); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--muted); flex: none; }
+  .dot.links { background: var(--ok); border-color: var(--ok); }
+  .dot.none { background: var(--none); border-color: var(--none); }
+  .item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .msg { min-height: 1.4em; margin-top: 10px; color: var(--ok); }
+  .msg.err { color: #dc2626; }
+</style>
+</head>
+<body>
+<main>
+  <h1>song.link: ответы вручную</h1>
+  <p class="sub" id="progress">Загружаю список...</p>
+
+  <section class="card" id="card" hidden>
+    <div class="num" id="c-num"></div>
+    <div class="title" id="c-title"></div>
+    <div class="num" id="c-len"></div>
+    <div class="row">
+      <button class="primary" id="b-open">Открыть song.link</button>
+      <span class="alt">если не открылось: <a id="a-alt" target="_blank" rel="noopener">другой адрес</a></span>
+    </div>
+    <ol class="steps">
+      <li>На странице song.link: Cmd+A, затем Cmd+C.</li>
+      <li>Вернись сюда и нажми Cmd+V. Ссылки разберутся сами.</li>
+      <li>Если какой-то ссылки нет в таблице: правый клик по кнопке сервиса на song.link, «Копировать адрес ссылки», сюда Cmd+V. Добавится к уже вставленному.</li>
+      <li>«Сохранить». Откроется следующий трек.</li>
+    </ol>
+    <div class="paste" id="paste" tabindex="0">Вставка (Cmd+V) работает в любом месте страницы.</div>
+    <table id="found"></table>
+    <textarea id="note" placeholder="Заметка, если нужно (необязательно)"></textarea>
+    <div class="row">
+      <button class="primary" id="b-save" disabled>Сохранить</button>
+      <button id="b-none">song.link ничего не нашёл</button>
+      <button id="b-clear">Очистить вставку</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <div class="list" id="list"></div>
+</main>
+<script>
+const PLATFORMS = [
+  ['appleMusic', 'Apple Music', true, /(^|\.)(music|itunes|geo\.music)\.apple\.com$/],
+  ['deezer', 'Deezer', true, /(^|\.)deezer\.(com|page\.link)$|^link\.deezer\.com$/],
+  ['tidal', 'Tidal', true, /(^|\.)tidal\.com$/],
+  ['bandcamp', 'Bandcamp', true, /(^|\.)bandcamp\.com$/],
+  ['spotify', 'Spotify (вход)', false, /(^|\.)spotify\.(com|link)$/],
+  ['youtube', 'YouTube', false, /(^|\.)(youtube\.com|youtu\.be)$/],
+  ['soundcloud', 'SoundCloud', false, /(^|\.)soundcloud\.com$/],
+  ['amazon', 'Amazon', false, /(^|\.)amazon\.[a-z.]+$/],
+];
+// Song.link's own pages and the usual footer links are not answers.
+const SKIP = /(^|\.)(song\.link|album\.link|artist\.link|pods\.link|odesli\.co|linktr\.ee|linktree\.com|twitter\.com|x\.com|facebook\.com|instagram\.com|apps\.apple\.com|play\.google\.com|tiktok\.com|threads\.net|github\.com)$/;
+
+let rows = [], saved = {}, cur = -1, hrefs = [];
+const $ = (id) => document.getElementById(id);
+
+function parseCsv(text) {
+  const out = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n') { row.push(cell); out.push(row); row = []; cell = ''; } else if (c !== '\r') cell += c;
+  }
+  if (cell || row.length) { row.push(cell); out.push(row); }
+  const [h, ...b] = out;
+  return b.map((r) => Object.fromEntries(h.map((k, i) => [k, r[i] ?? ''])));
+}
+
+const mmss = (ms) => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+function classify(list) {
+  const by = Object.fromEntries(PLATFORMS.map(([k]) => [k, []]));
+  by.other = [];
+  for (const h of list) {
+    let host; try { host = new URL(h).hostname.toLowerCase(); } catch { continue; }
+    const p = PLATFORMS.find(([, , , re]) => re.test(host));
+    (p ? by[p[0]] : by.other).push(h);
+  }
+  return by;
+}
+
+function renderFound() {
+  const by = classify(hrefs);
+  const t = $('found'); t.innerHTML = '';
+  const add = (label, urls, scored) => {
+    const tr = t.insertRow(); if (scored) tr.className = 'scored';
+    tr.insertCell().textContent = label;
+    tr.insertCell().textContent = urls.length ? urls.join('\n') : 'нет';
+    tr.cells[1].style.whiteSpace = 'pre-line';
+  };
+  for (const [k, label, scored] of PLATFORMS) if (scored || by[k].length) add(label, by[k], scored);
+  if (by.other.length) add('прочее', by.other, false);
+  $('b-save').disabled = !hrefs.length;
+}
+
+function renderList() {
+  const done = rows.filter((r) => saved[r.mbid]).length;
+  $('progress').textContent = `Готово ${done} из ${rows.length}. Зелёный: ссылки сохранены. Жёлтый: song.link ничего не нашёл.`;
+  const list = $('list'); list.innerHTML = '';
+  rows.forEach((r, i) => {
+    const d = document.createElement('div');
+    d.className = 'item' + (i === cur ? ' current' : '');
+    const dot = document.createElement('i'); dot.className = 'dot ' + (saved[r.mbid]?.status || '');
+    const s = document.createElement('span'); s.textContent = `${i + 1}. ${r.spotify_title || r.artist + ' - ' + r.title}`;
+    d.append(dot, s); d.onclick = () => show(i);
+    list.append(d);
+  });
+}
+
+function show(i) {
+  cur = i; const r = rows[i]; hrefs = [];
+  const prev = saved[r.mbid];
+  if (prev?.hrefs) hrefs = prev.hrefs.slice();
+  $('card').hidden = false;
+  $('c-num').textContent = `Трек ${i + 1} из ${rows.length}` + (prev ? ' (уже сохранён, можно заменить)' : '');
+  $('c-title').textContent = r.spotify_title || `${r.artist} - ${r.title}`;
+  $('c-len').textContent = r.spotify_ms ? `длина на Spotify ${mmss(+r.spotify_ms)}` : '';
+  $('a-alt').href = `https://song.link/${r.spotify}`;
+  $('note').value = prev?.note || '';
+  $('msg').textContent = '';
+  renderFound(); renderList();
+  window.scrollTo({ top: 0 });
+}
+
+function nextUnsaved() {
+  for (let k = 1; k <= rows.length; k++) { const j = (cur + k) % rows.length; if (!saved[rows[j].mbid]) return j; }
+  return -1;
+}
+
+document.addEventListener('paste', (e) => {
+  if (cur < 0 || e.target === $('note')) return;
+  e.preventDefault();
+  const html = e.clipboardData.getData('text/html');
+  const text = e.clipboardData.getData('text/plain');
+  const got = [];
+  if (html) for (const a of new DOMParser().parseFromString(html, 'text/html').querySelectorAll('a[href]')) got.push(a.getAttribute('href'));
+  for (const m of text.matchAll(/https?:\/\/[^\s"'<>]+/g)) got.push(m[0]);
+  let added = 0;
+  for (const h of got) {
+    let u; try { u = new URL(h); } catch { continue; }
+    if (!/^https?:$/.test(u.protocol) || SKIP.test(u.hostname.toLowerCase())) continue;
+    if (!hrefs.includes(u.href)) { hrefs.push(u.href); added++; }
+  }
+  $('msg').className = 'msg' + (added ? '' : ' err');
+  $('msg').textContent = added ? `Добавлено ссылок: ${added}` : 'В вставке не нашлось ссылок на сервисы. Попробуй правый клик по кнопке сервиса и «Копировать адрес ссылки».';
+  renderFound();
+});
+
+async function save(status) {
+  const r = rows[cur];
+  const entry = { n: cur + 1, mbid: r.mbid, spotify: r.spotify, status, hrefs: status === 'links' ? hrefs : [], platforms: status === 'links' ? classify(hrefs) : {}, note: $('note').value.trim() };
+  try {
+    const res = await fetch('/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) });
+    if (!res.ok) throw new Error(await res.text());
+    saved[r.mbid] = await res.json();
+  } catch (err) { $('msg').className = 'msg err'; $('msg').textContent = 'Не сохранилось: ' + err.message; return; }
+  const j = nextUnsaved();
+  if (j >= 0) show(j); else { renderList(); $('msg').className = 'msg'; $('msg').textContent = 'Все треки сохранены.'; }
+}
+
+$('b-open').onclick = () => window.open(`https://song.link/s/${rows[cur].spotify.split('/').pop()}`, '_blank', 'noopener');
+$('b-save').onclick = () => save('links');
+$('b-none').onclick = () => save('none');
+$('b-clear').onclick = () => { hrefs = []; $('msg').textContent = ''; renderFound(); };
+
+(async () => {
+  rows = parseCsv(await (await fetch('/arm-l.csv')).text()).filter((r) => r.spotify && r.input_ok === 'yes');
+  saved = await (await fetch('/saved')).json();
+  const j = rows.findIndex((r) => !saved[r.mbid]);
+  show(j >= 0 ? j : 0);
+})();
+</script>
+</body>
+</html>

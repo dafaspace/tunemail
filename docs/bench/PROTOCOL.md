@@ -153,3 +153,20 @@ Each change is dated, with its reason; nothing above is edited in place.
    MusicBrainz answered "busy" eight times in a row. The retry loop was lengthened and the log
    made append-only (commit 6e27700); run 2 starts from the same seed, so its draws repeat run 1's
    exactly. Both runs are in `draws.log`.
+3. **3 Dec 2026, arm L's input is checked before use.** The worker's `/spotify` takes Spotify
+   search's first answer for `isrc:X` without reading its ISRC back, so every arm-L link was read
+   again through `/link` (`tools/bench/arm-l-check.mjs`). Of the 90 recordings outside the
+   Bandcamp group, 75 have a Spotify track and all 75 carry one of the recording's ISRCs; 15 have
+   none and are not in arm L (`arm-l.csv`, raw answers in `raw/arm-l-input.jsonl` and
+   `raw/arm-l-check.jsonl`).
+4. **3 Dec 2026, how Tunemail is run.** The app's page is served from this repo on
+   `http://localhost:3000`, an origin the worker allows, and `tools/bench/run-tunemail.js` is
+   added to it, so the run calls the app's own functions and posts each answer to the local bench
+   server. The served `index.html` must be byte-identical to tunemail.app's (sha256 checked at the
+   start of the run and recorded). Nobody is signed in, so nothing is written to the shared link
+   cache. Arm L is what the Paste a link button runs (`readPastedLink`, `fillExactLinks`); arm N is
+   what a track with a name and a length gets (`enrichTrack`, `mergeExactLinks`). In arm N the
+   page remembers Bandcamp as the person's service, because the app asks Bandcamp only for someone
+   who uses it, and without that the Bandcamp group would measure nothing. A recording whose
+   requests met a throttle or an outage is run again after a pause; every attempt's requests are
+   kept.
