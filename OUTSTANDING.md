@@ -123,23 +123,24 @@ The checklist from the portfolio's "Ship it, and do not regret it":
   server-side. Unverified. There is also no Java on this machine, so no Android
   build can be made here at all yet.
 - **The Spotify app's owner account must keep Premium** (found by Cinemail with
-  Dafa, 1 Dec 2026; the cost line is in `_HQ/COSTS.md`). It is on Premium
-  Student, which lasts at most one more year, and its login is a student address
-  Dafa will lose. Spotify's February 2026 rule keeps a development-mode app
-  working only while its owner has Premium. If that rule also stops the
-  client-credentials calls (not verified), two things go, not one:
+  Dafa, 1 Dec 2026; the cost line is in `_HQ/COSTS.md`). Spotify's February 2026
+  rule keeps a development-mode app working only while its owner has Premium. If
+  that rule also stops the client-credentials calls (not verified), two things
+  go, not one:
   - exact Spotify links by ISRC fall back to a search;
   - a pasted Spotify link loses its ISRC (`/link` reads it from
     `/v1/tracks/{id}`), and that is the most common way in.
 
-  Apple Music, Deezer and Tidal are separate and stay. To do:
-  1. move the account's login to a permanent address now;
-  2. switch to paid Premium before the student plan ends.
+  Apple Music, Deezer and Tidal are separate and stay.
 
-  Decided by Dafa on 1 Dec: the app moves now to his old ordinary Spotify account
-  with paid Premium, as a new app with the same redirect URIs; the student
-  plan's end date no longer matters. The old app is deleted only after the new
-  keys pass the ISRC link check and his Spotify sign-in.
+  **Settled 3 Dec 2026, no move needed** (Dafa, in the Cinemail session; this
+  replaces the 1 Dec plan to recreate the app on his old account). The student
+  plan ended and switched itself to regular Premium, and the account's login
+  moved from the student address to his developer mailbox. The app and its keys
+  are unchanged. Checked live the same day: `/spotify?isrc=BRFGL2000026` found
+  the track, and `/link` on that Spotify URL read its ISRC back. Cinemail's
+  Spotify app will live on the same account. What remains is the bill: Premium
+  must stay paid.
 - **YouTube links are searches.** No credential, and the free quota (10,000
   units a day, 100 per search) is about a hundred tracks a day for the whole
   app. Left as a search on purpose.
