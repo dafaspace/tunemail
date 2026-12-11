@@ -128,6 +128,21 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
 
+    /* ── Taps: no blue flash (portfolio rule of 11 Nov 2026) ─────────────
+       The first line goes on html, never on single elements: the property is
+       inherited, so one rule covers rows, links, labels, SVG and canvases. The
+       second stops a long press from selecting a button's label and raising the
+       Copy menu. Readable text stays selectable. The keyboard focus ring is not
+       touched. Taking the highlight away takes away the only tap feedback, so
+       the pressed state below is drawn here (Cinemail's block, adapted to this
+       app's tappable things; the delegated handler is initPressFeedback). */
+    html { -webkit-tap-highlight-color: transparent; }
+    button, canvas { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .is-pressed { transition: transform 90ms ease-out, filter 90ms ease-out; }
+    button.is-pressed, a.platform-btn.is-pressed, a.public-footer-btn.is-pressed { transform: scale(0.95); }
+    .ac-item.is-pressed, .genre-pill.is-pressed { filter: brightness(1.18); }
+    @media (prefers-reduced-motion: reduce) { .is-pressed { transition: filter 90ms ease-out; transform: none !important; } }
+
     /* ── CSS Variables ──────────────────────────────────────────────── */
     :root {
       --bg:             #0d0d1a;
@@ -2147,6 +2162,8 @@ button {
         <div class="public-footer-quiet">
           <a href="mailto:feedback@dafaspace.com?subject=Tunemail%20bug%20report" title="Report a bug">Found a bug?</a>
           <span aria-hidden="true">&middot;</span>
+          <a href="mailto:feedback@dafaspace.com?subject=Report%20a%20Tunemail%20playlist" id="link-public-report" title="Tell us this playlist should not be here">Report this playlist</a>
+          <span aria-hidden="true">&middot;</span>
           <a href="https://ko-fi.com/dafaspace" target="_blank" rel="noopener" title="Wanna say thanks?">Say thanks</a>
           <span aria-hidden="true">&middot;</span>
           <a href="privacy.html">Privacy</a>
@@ -2340,6 +2357,10 @@ button {
         <a href="https://cinemail.app/?ref=tunemail" target="_blank" rel="noopener">Cinemail, the same for films</a>
         <span aria-hidden="true">&middot;</span>
         <a href="privacy.html">Privacy</a>
+        <span aria-hidden="true">&middot;</span>
+        <!-- Root rule of 2 Dec 2026: "Made by" is translated with the app,
+             "dafaspace" never is, and the link is always /about, never a language path. -->
+        <span>Made by <a href="https://dafaspace.com/about" target="_blank" rel="noopener">dafaspace</a></span>
       </div>
       </div>
     </div>
@@ -3210,7 +3231,7 @@ document.getElementById('btn-avatar').addEventListener('click', () => {
 // Bumped with sw.js. It was the literal '1.0.0' on every feedback report ever
 // sent, so no report has ever said which build produced it - which is exactly
 // the question you ask first when someone says a thing is broken.
-const APP_BUILD = 'v99';
+const APP_BUILD = 'v100';
 console.log(`[tunemail] build ${APP_BUILD}`);
 
 // The page and the worker are deployed together but delivered separately, and
@@ -8329,7 +8350,36 @@ function togglePreview(btn) {
   publicPlayingBtn = btn;
 }
 
+// ── Global press feedback ────────────────────────────────────────────
+// Delegated, so it covers markup built later and works in iOS WKWebView, where
+// :active is unreliable on anything but buttons. Adds .is-pressed on press and
+// clears it on release or cancel. Purely visual; never blocks the click. Taken
+// from Cinemail's initPressFeedback, with this app's own selector list.
+(function initPressFeedback() {
+  const SEL = 'button, a.platform-btn, a.public-footer-btn, .ac-item, .genre-pill';
+  const clear = () => document.querySelectorAll('.is-pressed').forEach(el => el.classList.remove('is-pressed'));
+  document.addEventListener('pointerdown', (e) => {
+    // A text field is not a button: a brightness filter on its parent is a known
+    // cause of a vanished caret and text that appears with a jerk in iOS Safari.
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    const el = e.target.closest && e.target.closest(SEL);
+    if (el && !el.disabled) el.classList.add('is-pressed');
+  }, true);
+  ['pointerup', 'pointercancel', 'pointerleave', 'dragstart', 'scroll'].forEach(ev =>
+    document.addEventListener(ev, clear, true));
+})();
+
 // ── Public playlist: button handlers ─────────────────────────────────
+// Report this playlist: a published way to flag a page, which App Review asks of
+// anything people can read that someone else wrote (guideline 1.2). The address
+// is the share address, so whoever reads the report can open exactly the page.
+(function wirePublicReport() {
+  const a = document.getElementById('link-public-report');
+  const slug = safeSlug(new URLSearchParams(location.search).get('p'));
+  if (!a || !slug) return;
+  a.href = 'mailto:feedback@dafaspace.com?subject=' + encodeURIComponent('Report a Tunemail playlist') +
+    '&body=' + encodeURIComponent('Playlist: ' + shareUrl(slug) + '\n\nWhat is wrong with it:\n');
+})();
 // The share address, not this page's: tunemail.app/?p= unfolds in a messenger
 // into the static index card with no name and no note, and carried whatever
 // tracking parameters the visitor arrived with (finding 68).

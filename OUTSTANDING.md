@@ -12,7 +12,8 @@ The house rule is: name the few functions that matter, get number one working
 on real material, then ship. So the blockers below are ordered by what stops a
 build reaching a stranger, not by size.
 
-**Proposed core functions, ranked - awaiting Dafa's confirmation:**
+**Core functions, ranked (proposed 11 Oct; Dafa agreed with the 10 Dec 2026 audit
+that carried this ranking):**
 
 1. **Send a song or playlist that opens on the exact recording, for anyone.**
    A link that works with no app and no account, and lands on the recording
@@ -79,6 +80,75 @@ SPOTIFY_CLIENT_ID/SECRET, SUPABASE_KEY, TELEGRAM_CHAT_ID/TOKEN/WEBHOOK_SECRET an
 TIDAL_CLIENT_ID/SECRET. The Spotify/Tidal diagnostic now answers nobody, which is
 its safe resting state. The token renewal (1.2) has a reminder in Dafa's Google
 Calendar for 5 Apr 2027.
+
+### 1.4 Audit of 10 Dec 2026 and what Dafa decided
+
+Read from code and documents; the app was not built or run on a device for it.
+
+Decided (Dafa, 10 Dec, "в целом согласен", and in words on two points):
+- **TestFlight first, in English, for 10-20 testers** (the private build of the "find a
+  link that opens the wrong recording" check). The 13 languages come before the public
+  App Store listing, not before TestFlight. TestFlight is not a store, so the root
+  rule is read as covering the public listing.
+- **PLAN stage 2 is done now**, not after TestFlight ("5 делать сейчас"), alongside the
+  store gates below. Suggested order inside it, so that the gates come first: languages
+  (the App Store gate), sender statistics (nothing can be measured without them), the
+  song page, the Telegram bot, the embeddable player.
+- **Supabase moves from Tokyo to a European region now**, while there is little data to
+  carry (PLAN 4). Agreed in general, **not started**: it needs a new project in Dafa's
+  dashboard, the migrations replayed, and the keys swapped in the page and the worker.
+  Prepared 10 Dec: `docs/supabase-move.md` (order, by-hand list, cutover, rollback) and
+  `tools/supabase-move.sh` (dump, restore, verify). The script is **untested against a
+  real project**; its guard rails were run with stub tools. The Supabase CLI is not
+  installed on this Mac. `privacy.html:108` names the old region and changes with the move.
+- **No App Store Connect record exists yet** (Dafa, 10 Dec). Name check done the same
+  day: iTunes search in the US and GB storefronts finds no app called Tunemail, and a
+  web search finds no Tunemail app, Play listing or trademark. Not exhaustive: WIPO's
+  Global Brand Database was not queried (it needs a browser, by hand), and tunemail.com
+  belongs to someone else (for sale, `_HQ/STATE.md:119`). Then: create the record for
+  `app.tunemail.mobile`.
+
+Done in v100, in `test/` only (made with `tools/promote.mjs --make-test`; the root files
+stay v99, so nothing reaches tunemail.app until the build is promoted after Dafa's phone
+check, as for v99):
+- the tap highlight is off on `html`, and the pressed state is drawn instead
+  (`initPressFeedback`, Cinemail's block with this app's selectors), measured in the
+  Browser pane: highlight transparent, scale 0.95 on press, cleared on release, no press
+  state on a text field;
+- "Made by dafaspace" in the home footer, linking to `https://dafaspace.com/about`;
+- "Report this playlist" on the public page, a mailto carrying the share address
+  (App Review guideline 1.2 wants a published way to report what others wrote; nothing
+  here lets one person read another's content except by link, so there is no block-user
+  case - that is a reading of the guideline, not checked with Apple);
+- the iOS bundle synced to v100 (it was v95).
+
+Still open from the audit:
+- on a device: account deletion, "Add to Apple Music" with a subscriber, a shared link
+  opened by someone else in a messenger (1.1);
+- 13 languages (PLAN stage 2, item 5); the benchmark result (PLAN stage 1, item 1; the
+  1 Dec date passed, only the sample and arm L's input exist in `docs/bench/`);
+- Cloudflare Web Analytics token (PLAN stage 1, item 3);
+- `PrivacyInfo.xcprivacy`: none in the project, and no Swift file of the app calls a
+  required-reason API (grep of `mobile/ios/App/App/*.swift`), so the SDKs' own manifests
+  should cover it. Confirm with Xcode's Privacy Report when the archive is made;
+- the browsers without `text-box` fallback (`_capNudge`) and the icon map stay in the
+  family-look block of PLAN stage 2, item 7. Not a store gate.
+
+### 1.5 AudD token in the public history - open, Dafa's (found by _HQ, 10 Dec 2026)
+
+Commit 6f26687 (20 Apr 2026, `index.html`) holds `const AUDD_TOKEN = '...'`, a
+32-character AudD API token, in the public repo's history (checked here 10 Dec; the value
+is not repeated in this file). Cinemail's public history has the same name (cbae587).
+Harmless in use today: `AUDD_ENABLED = false`, and music-night-worker has no AUDD_TOKEN
+secret (its list of 24 Oct in 1.3), so `/recognize` answers "Recognition is not
+configured". The token itself still works for whoever reads the history, on Dafa's AudD
+account.
+
+To do (Dafa): regenerate or delete the token at dashboard.audd.io. If AudD recognition
+ever returns, the new token goes only into the worker as a secret, never into the page.
+Like 1.2, no history rewrite is needed once the token is dead. The repo is also queued to
+go private after the move off GitHub Pages (Dafa's decision 281, 10 Dec, via _HQ), which
+hides the history but does not kill the token.
 
 ---
 
